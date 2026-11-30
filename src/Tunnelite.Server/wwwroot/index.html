@@ -169,7 +169,6 @@
                     </div>
                     <div class="hero-installs">
                         <div class="hero-install">
-                            <span class="hero-install-name">curl</span>
                             <code id="install"><span class="prompt">$</span> curl -fsSL https://tunnelite.com/install.sh | sh</code>
                             <button type="button" class="copy-btn" data-copy="curl -fsSL https://tunnelite.com/install.sh | sh" aria-label="Copy curl install command">
                                 <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -177,7 +176,6 @@
                             </button>
                         </div>
                         <div class="hero-install">
-                            <span class="hero-install-name">homebrew</span>
                             <code><span class="prompt">$</span> brew install tunnelite</code>
                             <button type="button" class="copy-btn" data-copy="brew install tunnelite" aria-label="Copy Homebrew install command">
                                 <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -185,7 +183,6 @@
                             </button>
                         </div>
                         <div class="hero-install">
-                            <span class="hero-install-name">npx</span>
                             <code><span class="prompt">$</span> npx @tunnelite/cli http://localhost:3000</code>
                             <button type="button" class="copy-btn" data-copy="npx @tunnelite/cli http://localhost:3000" aria-label="Copy npx command">
                                 <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -196,20 +193,47 @@
                 </div>
 
                 <div class="hero-demo" aria-hidden="true">
-                    <div class="terminal">
+                    <div class="terminal" id="demo">
                         <div class="terminal-bar"><div class="dots"><span></span><span></span><span></span></div><em>tunnelite</em></div>
-                        <div class="terminal-body">
-                            <div class="line" style="--i:0"><span class="prompt">$</span> tunnelite http://localhost:3000</div>
-                            <div class="line tbl" style="--i:1">
-                                <div class="tbl-head">Connected</div>
-                                <div class="tbl-row">Local URL: http://localhost:3000</div>
-                                <div class="tbl-row">Public URL: https://k7x2m9qa.tunnelite.com</div>
+                        <div class="terminal-screen">
+                            <div class="demo-shell" id="demo-shell">
+                                <span class="prompt">$</span> <span id="demo-typed"></span><span class="demo-cursor" id="demo-cursor"></span>
                             </div>
-                            <div class="line dim" style="--i:2">Press 'c' to clear, 'q' to quit</div>
-                            <div class="line" style="--i:3"><span class="ts">12:04:31</span> <span class="ok">[GET]</span>: http://localhost:3000/</div>
-                            <div class="line" style="--i:4"><span class="ts">12:04:32</span> <span class="ok">[GET]</span>: http://localhost:3000/api/orders</div>
-                            <div class="line" style="--i:5"><span class="ts">12:04:35</span> <span class="ok">[POST]</span>: http://localhost:3000/api/webhooks</div>
-                            <div class="line" style="--i:6"><span class="cursor"></span></div>
+                            <div class="demo-dash" id="demo-dash">
+                                <div class="demo-head">
+                                    <div class="demo-brand"><span class="mark">◈</span>tunnelite <span class="sep"> /  public tunnel</span></div>
+                                    <div class="demo-status connecting" id="demo-status"><span id="demo-spin">⠋</span> <span id="demo-status-text">Connecting</span></div>
+                                </div>
+                                <div class="demo-panel">
+                                    <div class="demo-panel-title">CONNECTION</div>
+                                    <div class="demo-cols" id="demo-cols">
+                                        <div class="demo-details">
+                                            <div class="demo-label">OPEN IN YOUR BROWSER</div>
+                                            <div class="demo-url wait" id="demo-public">Waiting for the relay...</div>
+                                            <div class="demo-muted">Public link · anyone with the URL</div>
+                                            <div class="demo-label">FORWARDS TO</div>
+                                            <div class="demo-forward">http://localhost:3000</div>
+                                            <div class="demo-grow"></div>
+                                            <div class="demo-stats">
+                                                <div><b id="demo-req">0</b><span>requests</span></div>
+                                                <div><b>0</b><span>proxy errors</span></div>
+                                            </div>
+                                            <div class="demo-label">LATEST REQUEST</div>
+                                            <div class="demo-latest" id="demo-latest">Waiting for requests</div>
+                                        </div>
+                                        <div class="demo-qr-col" id="demo-qr-col">
+                                            <div class="demo-label">OPEN ON YOUR PHONE</div>
+                                            <div class="demo-qr" id="demo-qr"></div>
+                                            <div class="demo-muted">Scan to open on your phone</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="demo-legend">
+                                    <span><kbd>q</kbd>Quit</span>
+                                    <span><kbd>c</kbd>Clear activity</span>
+                                    <span><kbd>i</kbd>Inspector</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -578,6 +602,73 @@
             document.addEventListener('visibilitychange', function () {
                 if (document.visibilityState === 'visible') poll();
             });
+        })();
+
+        (function () {
+            var root = document.getElementById('demo');
+            if (!root) return;
+            var bits = '000000000000000000000000000011111110011100010011111110010000010011111110010000010010111010100100110010111010010111010010000100010111010010111010011100011010111010010000010001111111010000010011111110101010101011111110000000000100001110000000000011101111100011001110001000000010101010010001011000010000011110101011000111001110011011100011011010011100100010101010101111000110010110000101101111000001010010010010110111011001000001001110001001100011111010100100100010010111000011011111110000000000000110011001000110110011111110100010011010110110010000010100111111000110110010111010111001001111110100010111010001010000101111000010111010100000010100100010010000010101101011100110100011111110110111011001000110000000000000000000000000000';
+            var qr = document.getElementById('demo-qr');
+            qr.style.gridTemplateColumns = 'repeat(29, 1fr)';
+            for (var i = 0; i < bits.length; i++) {
+                var cell = document.createElement('i');
+                if (bits.charAt(i) === '1') cell.className = 'on';
+                qr.appendChild(cell);
+            }
+            var command = 'tunnelite http://localhost:3000';
+            var typed = document.getElementById('demo-typed');
+            var cursor = document.getElementById('demo-cursor');
+            var shell = document.getElementById('demo-shell');
+            var dash = document.getElementById('demo-dash');
+            var status = document.getElementById('demo-status');
+            var spin = document.getElementById('demo-spin');
+            var statusText = document.getElementById('demo-status-text');
+            var publicUrl = document.getElementById('demo-public');
+            var cols = document.getElementById('demo-cols');
+            var qrCol = document.getElementById('demo-qr-col');
+            var req = document.getElementById('demo-req');
+            var latest = document.getElementById('demo-latest');
+            var frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
+            var requests = [[5200, 'GET /'], [6400, 'GET /api/orders'], [7800, 'POST /api/webhooks']];
+            var loopMs = 11200;
+            var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var started = performance.now();
+
+            function render(now) {
+                var t = reduced ? 8600 : (now - started) % loopMs;
+                var connecting = t >= 2500 && t < 4200;
+                var connected = t >= 4200;
+                shell.style.opacity = t < 2300 ? '1' : t < 2600 ? String(1 - (t - 2300) / 300) : '0';
+                dash.style.opacity = t < 2500 ? '0' : t < 2900 ? String((t - 2500) / 400) : '1';
+                var count = Math.min(command.length, Math.max(0, Math.floor((t - 350) / 52)));
+                typed.textContent = t < 2500 ? command.slice(0, count) : '';
+                cursor.classList.toggle('off', t >= 2300);
+                if (connecting) {
+                    status.className = 'demo-status connecting';
+                    statusText.textContent = 'Connecting';
+                    spin.textContent = frames[Math.floor(t / 80) % frames.length];
+                } else if (connected) {
+                    status.className = 'demo-status connected';
+                    statusText.textContent = 'Connected';
+                    spin.textContent = '●';
+                }
+                publicUrl.textContent = connected ? 'https://k7x2m9qa.tunnelite.com' : 'Waiting for the relay...';
+                publicUrl.classList.toggle('wait', !connected);
+                cols.classList.toggle('with-qr', connected);
+                qrCol.classList.toggle('show', connected);
+                var shown = 0;
+                var line = 'Waiting for requests';
+                if (connected) {
+                    for (var n = 0; n < requests.length; n++) {
+                        if (t >= requests[n][0]) { shown++; line = requests[n][1]; }
+                    }
+                }
+                req.textContent = String(shown);
+                latest.textContent = line;
+                latest.classList.toggle('hit', shown > 0);
+                if (!reduced) requestAnimationFrame(render);
+            }
+            requestAnimationFrame(render);
         })();
     </script>
 </body>
