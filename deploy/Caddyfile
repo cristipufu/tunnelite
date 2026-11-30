@@ -1,0 +1,10 @@
+{
+	email {$CADDY_EMAIL}
+}
+
+{$TUNNELITE_DOMAIN}, *.{$TUNNELITE_DOMAIN} {
+	tls {
+		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+	}
+	reverse_proxy tunnelite:8080
+}

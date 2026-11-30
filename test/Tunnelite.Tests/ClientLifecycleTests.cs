@@ -79,6 +79,81 @@ public class ClientLifecycleTests(BareTunnelHost host) : IClassFixture<BareTunne
     }
 
     [Fact]
+    public async Task A_taken_subdomain_is_replaced_with_one_the_relay_assigns()
+    {
+        await using var holder = new HttpTunnelClient(new HttpTunnelRequest
+        {
+            ClientId = Guid.NewGuid(), Subdomain = "held-name", LocalUrl = host.App.Url, PublicUrl = host.PublicUrl,
+        }, null);
+        await holder.ConnectAsync().WaitAsync(TestData.Timeout);
+        await using var replacement = new HttpTunnelClient(new HttpTunnelRequest
+        {
+            ClientId = Guid.NewGuid(), Subdomain = "held-name", LocalUrl = host.App.Url, PublicUrl = host.PublicUrl,
+        }, null);
+        await replacement.ConnectAsync().WaitAsync(TestData.Timeout);
+
+        Assert.Equal("held-name", holder.Subdomain);
+        Assert.NotEqual("held-name", replacement.Subdomain);
+        Assert.False(string.IsNullOrWhiteSpace(replacement.Subdomain));
+    }
+
+    [Fact]
+    public async Task A_running_client_reregisters_the_same_subdomain_after_the_relay_restarts()
+    {
+        WebApplication? first = TunneliteServer.Build([
+            "--urls", "http://127.0.0.1:0",
+            "--contentRoot", AppContext.BaseDirectory,
+            "--Logging:LogLevel:Default=Warning",
+        ]);
+        await first.StartAsync();
+        var port = new Uri(first.Urls.First()).Port;
+        var url = $"http://localhost:{port}";
+        await using var app = await LocalApp.StartAsync();
+        await using var client = new HttpTunnelClient(new HttpTunnelRequest
+        {
+            ClientId = Guid.NewGuid(), Subdomain = "stay-put", LocalUrl = app.Url, PublicUrl = url,
+        }, null);
+        WebApplication? second = null;
+        try
+        {
+            await client.ConnectAsync().WaitAsync(TestData.Timeout);
+            Assert.Equal("stay-put", client.Subdomain);
+            await AssertHelloAsync(url, "stay-put");
+
+            // The first Connected already happened. Arm the signal for the registration after the relay is gone.
+            var reregistered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            client.Connected += () => { reregistered.TrySetResult(); return Task.CompletedTask; };
+            await first.StopAsync();
+            await first.DisposeAsync();
+            first = null;
+
+            second = TunneliteServer.Build([
+                "--urls", $"http://127.0.0.1:{port}",
+                "--contentRoot", AppContext.BaseDirectory,
+                "--Logging:LogLevel:Default=Warning",
+            ]);
+            await second.StartAsync();
+            await reregistered.Task.WaitAsync(TestData.Timeout);
+            Assert.Equal("stay-put", client.Subdomain);
+            await AssertHelloAsync(url, "stay-put");
+        }
+        finally
+        {
+            if (first is not null) { await first.StopAsync(); await first.DisposeAsync(); }
+            if (second is not null) { await second.StopAsync(); await second.DisposeAsync(); }
+        }
+    }
+
+    private static async Task AssertHelloAsync(string url, string subdomain)
+    {
+        using var http = new HttpClient { Timeout = TestData.Timeout };
+        using var request = new HttpRequestMessage(HttpMethod.Get, url + "/hello");
+        request.Headers.Host = subdomain + ".localhost";
+        using var response = await http.SendAsync(request);
+        Assert.Equal("hello from local app", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task Tcp_tunnel_client_notifies_connected_and_supports_cancellation()
     {
         await using var client = new TcpTunnelClient(new TcpTunnelRequest

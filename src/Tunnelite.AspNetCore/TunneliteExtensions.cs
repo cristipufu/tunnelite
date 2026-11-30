@@ -21,7 +21,7 @@ public static class TunneliteExtensions
         return services;
     }
 
-    public static IApplicationBuilder UseTunnelite(this IApplicationBuilder app)
+    public static IApplicationBuilder UseTunnelite(this IApplicationBuilder app, Action<TunneliteOptions> configure = null)
     {
         if (app.ApplicationServices.GetService<TunneliteOptions>() is not null) return app;
         var lifetime = app.ApplicationServices.GetRequiredService<IHostApplicationLifetime>();
@@ -38,13 +38,23 @@ public static class TunneliteExtensions
                 throw new InvalidOperationException("Unable to determine the local URL of the application.");
             }
 
+            var options = new TunneliteOptions();
+            configure?.Invoke(options);
+            var paired = options.Access is not null || options.Identity is not null;
+            var clientId = paired ? Guid.NewGuid() : options.ClientId ?? Guid.NewGuid();
+            if (clientId == Guid.Empty) clientId = Guid.NewGuid();
+
             Task.Run(async () =>
             {
                 var httpTunnel = new HttpTunnelRequest
                 {
-                    ClientId = Guid.NewGuid(),
+                    ClientId = clientId,
+                    Subdomain = paired ? null : options.Subdomain,
                     LocalUrl = localUrl,
-                    PublicUrl = "https://tunnelite.com",
+                    PublicUrl = options.PublicUrl,
+                    Access = options.Access,
+                    OwnerToken = options.Identity?.Secret,
+                    AllowUntrustedLocalCertificates = options.AllowUntrustedLocalCertificates,
                 };
 
                 await using var client = new HttpTunnelClient(httpTunnel, null);
@@ -54,11 +64,15 @@ public static class TunneliteExtensions
                 client.LogFailedRequest += (method, path) => logger.LogError("[{Method}]: {Path}", method, path);
                 client.LogError += message => logger.LogError("{Message}", message);
                 client.LogException += exception => logger.LogError(exception, "{Message}", exception.Message);
+                client.Connected += async () =>
+                {
+                    logger.LogInformation("Tunnel ready at {TunnelUrl}", client.TunnelUrl);
+                    if (options.OnReady is { } callback) await callback(client, lifetime.ApplicationStopping);
+                };
 
                 try
                 {
                     await client.ConnectAsync(lifetime.ApplicationStopping);
-                    logger.LogInformation("Tunnel ready at {TunnelUrl}", client.TunnelUrl);
                     await Task.Delay(Timeout.Infinite, lifetime.ApplicationStopping);
                 }
                 catch (OperationCanceledException) when (lifetime.ApplicationStopping.IsCancellationRequested) { }

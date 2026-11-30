@@ -1,0 +1,5 @@
+The relay is one pod. Point {{ .Values.domain }} and *.{{ .Values.domain }} at this Service, then:
+
+  tunnelite http://localhost:3000 --publicUrl https://{{ .Values.domain }}
+
+Watch the address with: kubectl get svc {{ include "tunnelite.fullname" . }} -n {{ .Release.Namespace }}

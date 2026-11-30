@@ -58,6 +58,12 @@ builder.Services.AddTunnelite(options =>
 
 `AddTunnelite` is in `Tunnelite.AspNetCore`. The host starts the tunnel after its local HTTP server is listening and disposes it during shutdown. `LocalUrl` can be set explicitly; wildcard bind addresses discovered from the host are forwarded through loopback. Existing `UseTunnelite()` calls do not start a second tunnel when the hosted service is configured.
 
+A public tunnel can keep a permanent protected address the way `tunnelite --name` does: persist `TunnelIdentity.Create().Secret` and pass `options.Identity = new TunnelIdentity(savedSecret)` (without `options.Access`). For unauthenticated custom or remembered subdomains, pass `options.ClientId` and `options.Subdomain`; if another client holds an unauthenticated subdomain, the relay assigns a new one and `client.Subdomain` reports it.
+
+```csharp
+options.Identity = new TunnelIdentity(savedSecret);
+```
+
 ## Local HTTPS
 
 `HttpTunnelRequest.AllowUntrustedLocalCertificates` and the matching hosted option are nullable. `null` preserves ordinary HTTP tunnel behavior and verifies certificates in paired mode. `false` explicitly requires validation. `true` permits an untrusted certificate only on loopback. Relay TLS validation is always enabled.

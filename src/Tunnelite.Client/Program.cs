@@ -1,4 +1,5 @@
 using System.CommandLine.Invocation;
+using System.Text.Json;
 using Acplite.Pty;
 using Acplite.Sdk;
 using Acplite.Sdk.Protocol;
@@ -148,21 +149,24 @@ public class Program
     private sealed record CommonCliOptions(
         Option<string> Relay,
         Option<LogLevel?> Log,
-        Option<string> Name,
-        Option<string?> Identity)
+        Option<string?> Name,
+        Option<string?> Identity,
+        Option<bool> Json)
     {
         public static CommonCliOptions AttachTo(Command command)
         {
             var options = new CommonCliOptions(
                 new Option<string>("--publicUrl", () => "https://tunnelite.com", "The relay server URL."),
                 new Option<LogLevel?>("--log", () => null, "Client log verbosity."),
-                new Option<string>("--name", () => "default", "Desktop profile name; the same profile keeps the same address."),
-                new Option<string?>("--identity-file", "Desktop profile file (identity and paired devices)."));
+                new Option<string?>("--name", () => null, "Saved setup name. Paired mode uses 'default' when omitted. On a public tunnel, keeps the same protected address across restarts."),
+                new Option<string?>("--identity-file", "Desktop profile file storing the tunnel identity (and paired devices in paired mode)."),
+                new Option<bool>("--json", () => false, "Write tunnel events to stdout as one JSON object per line. Other logs go to stderr."));
 
             command.AddOption(options.Relay);
             command.AddOption(options.Log);
             command.AddOption(options.Name);
             command.AddOption(options.Identity);
+            command.AddOption(options.Json);
             return options;
         }
     }
@@ -223,9 +227,10 @@ public class Program
                 invocation.ParseResult.GetValueForArgument(provider),
                 invocation.ParseResult.GetValueForOption(common.Relay)!,
                 invocation.ParseResult.GetValueForOption(common.Log),
-                invocation.ParseResult.GetValueForOption(common.Name)!,
+                invocation.ParseResult.GetValueForOption(common.Name),
                 invocation.ParseResult.GetValueForOption(common.Identity),
                 invocation.ParseResult.GetValueForOption(cwd),
+                invocation.ParseResult.GetValueForOption(common.Json),
                 ct).ConfigureAwait(false);
         });
     }
@@ -289,9 +294,10 @@ public class Program
         string? rawProvider,
         string publicUrl,
         LogLevel? logLevel,
-        string profileName,
+        string? profileName,
         string? identityFile,
         string? workingDirectory,
+        bool json,
         CancellationToken cancellationToken)
     {
         AgentProviderKind? scopedProvider = null;
@@ -304,7 +310,7 @@ public class Program
 
         await using var orchestrator = new AcpGatewayOrchestrator(scopedProvider, workingDirectory);
         await using var acpServer = await AcpGatewayServer.StartNewAsync(orchestrator, ownsOrchestrator: false, cancellationToken);
-        await RunAsync(acpServer.LocalUrl, publicUrl, logLevel, pair: true, profileName, identityFile, insecureLocal: false, cancellationToken);
+        await RunAsync(acpServer.LocalUrl, publicUrl, logLevel, pair: true, profileName, identityFile, insecureLocal: false, json, enableInspector: false, cancellationToken);
     }
 
     private static void Configure(Command command, bool pairedMode)
@@ -323,33 +329,48 @@ public class Program
                 invocation.ParseResult.GetValueForOption(common.Relay)!,
                 invocation.ParseResult.GetValueForOption(common.Log),
                 pairedMode || invocation.ParseResult.GetValueForOption(pair),
-                invocation.ParseResult.GetValueForOption(common.Name)!,
+                invocation.ParseResult.GetValueForOption(common.Name),
                 invocation.ParseResult.GetValueForOption(common.Identity),
                 invocation.ParseResult.GetValueForOption(insecureLocal),
+                invocation.ParseResult.GetValueForOption(common.Json),
+                enableInspector: true,
                 invocation.GetCancellationToken()));
     }
 
     private static async Task RunAsync(string localUrl, string publicUrl, LogLevel? logLevel, bool pair,
-        string profileName, string? identityFile, bool insecureLocal, CancellationToken cancellationToken)
+        string? profileName, string? identityFile, bool insecureLocal, bool json, bool enableInspector, CancellationToken cancellationToken)
     {
         if (!Uri.TryCreate(localUrl, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https" or "tcp"))
             throw new ArgumentException("Use an absolute http://, https:// or tcp:// local URL.");
         publicUrl = publicUrl.TrimEnd('/');
-        if (pair && uri.Scheme == "tcp") throw new ArgumentException("Pairing is available for HTTP(S) web apps.");
-        if (pair && (!Uri.TryCreate(publicUrl, UriKind.Absolute, out var relay)
+        var useProfile = pair || profileName is not null || identityFile is not null;
+        if (useProfile && uri.Scheme == "tcp")
+            throw new ArgumentException(pair ? "Pairing is available for HTTP(S) web apps." : "A saved public address is available for HTTP(S) tunnels.");
+        if (useProfile && (!Uri.TryCreate(publicUrl, UriKind.Absolute, out var relay)
             || (relay.Scheme != "https" && !(relay.Scheme == "http" && relay.IsLoopback))))
-            throw new ArgumentException("Paired mode requires an HTTPS relay.");
-        if (!pair && identityFile is not null) throw new ArgumentException("--identity-file requires serve or --pair.");
-        await using var profile = pair ? await DesktopProfile.OpenAsync(identityFile, profileName, publicUrl, cancellationToken) : null;
-        using var access = profile is null ? null : new PairedAccess(profile.Identity, profile.Access, profile.SaveAsync);
+            throw new ArgumentException(pair ? "Paired mode requires an HTTPS relay." : "A saved public address requires an HTTPS relay.");
+        if (insecureLocal && !uri.IsLoopback)
+            throw new ArgumentException("Untrusted local certificates are allowed only on loopback.");
+        await using var profile = useProfile
+            ? await DesktopProfile.OpenAsync(identityFile, profileName ?? "default", publicUrl, cancellationToken) : null;
+        using var access = pair && profile is not null ? new PairedAccess(profile.Identity, profile.Access, profile.SaveAsync) : null;
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        var live = !Console.IsOutputRedirected && AnsiConsole.Profile.Capabilities.Ansi && !logLevel.HasValue
+        var live = !json && !Console.IsOutputRedirected && AnsiConsole.Profile.Capabilities.Ansi && !logLevel.HasValue
             && Environment.GetEnvironmentVariable("TERM") != "dumb";
         var console = live ? AnsiConsole.Console : AnsiConsole.Create(new AnsiConsoleSettings
         {
             Ansi = AnsiSupport.No, ColorSystem = ColorSystemSupport.NoColors, Interactive = InteractionSupport.No,
         });
-        var display = new CliDisplay(console, localUrl, pair, live);
+        var display = new CliDisplay(console, localUrl, pair, live, json ? Console.Error : null);
+        RequestLog? requests = null;
+        RequestInspector? inspector = null;
+        if (enableInspector && uri.Scheme is "http" or "https")
+        {
+            requests = new RequestLog();
+            inspector = RequestInspector.Start(requests, allowUntrustedLocalCertificates: insecureLocal || !pair);
+            display.SetView(display.View with { InspectorUrl = inspector.Url });
+            if (!live) display.Notice("Inspector: " + inspector.Url);
+        }
         ITunnelClient client = uri.Scheme == "tcp"
             ? new TcpTunnelClient(new TcpTunnelRequest
             {
@@ -357,8 +378,12 @@ public class Program
             }, logLevel)
             : new HttpTunnelClient(new HttpTunnelRequest
             {
-                ClientId = Guid.NewGuid(), LocalUrl = localUrl, PublicUrl = publicUrl,
+                ClientId = profile?.Identity.ClientId ?? Guid.NewGuid(),
+                Subdomain = profile?.Identity.Subdomain!,
+                OwnerToken = profile?.Identity.Secret!,
+                LocalUrl = localUrl, PublicUrl = publicUrl,
                 Access = access!, AllowUntrustedLocalCertificates = insecureLocal ? true : null,
+                OnExchange = requests is not null ? requests.Add : null!,
             }, logLevel);
         client.LogRequest += display.Request;
         client.LogFailedRequest += display.Activity.Failure;
@@ -369,12 +394,13 @@ public class Program
         var connecting = client.ConnectAsync(lifetime.Token);
         try
         {
-            await display.RunAsync(token => RunMainLoop(client, connecting, display, access,
-                () => Volatile.Read(ref readyVersion), token), lifetime.Token);
+            await display.RunAsync(token => RunMainLoop(client, connecting, display, access, inspector,
+                json, pair ? profileName ?? "default" : profileName, () => Volatile.Read(ref readyVersion), token), lifetime.Token);
         }
         finally
         {
             await lifetime.CancelAsync();
+            if (inspector is not null) await inspector.DisposeAsync();
             if (client is IAsyncDisposable disposable) await disposable.DisposeAsync();
             try { await connecting; }
             catch (Exception) when (lifetime.IsCancellationRequested) { }
@@ -382,41 +408,67 @@ public class Program
     }
 
     private static async Task RunMainLoop(ITunnelClient client, Task connecting, CliDisplay display,
-        PairedAccess? access, Func<int> readyVersion, CancellationToken cancellationToken)
+        PairedAccess? access, RequestInspector? inspector, bool json, string? profileName,
+        Func<int> readyVersion, CancellationToken cancellationToken)
     {
         var initialReady = false;
         var observedVersion = -1;
+        string? announcedUrl = null;
         var lineInput = Console.IsInputRedirected;
         Task<string?>? input = lineInput ? Task.Run(Console.ReadLine) : null;
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            (initialReady, observedVersion) = await UpdateConnectionStatusAsync(
-                client, connecting, display, access, readyVersion, initialReady, observedVersion);
+            (initialReady, observedVersion, announcedUrl) = await UpdateConnectionStatusAsync(
+                client, connecting, display, access, inspector, json, profileName,
+                readyVersion, initialReady, observedVersion, announcedUrl);
             (var action, lineInput, input) = await ReadActionAsync(lineInput, input);
             if (action is "q" or "quit") return;
             if (!string.IsNullOrEmpty(action))
-                await ExecuteActionAsync(action, client, display, access, cancellationToken);
+                await ExecuteActionAsync(action, client, display, access, inspector, cancellationToken);
             display.RefreshPlain();
             await Task.Delay(100, cancellationToken);
         }
     }
 
-    private static async Task<(bool InitialReady, int ObservedVersion)> UpdateConnectionStatusAsync(
+    private static Task<(bool InitialReady, int ObservedVersion, string? AnnouncedUrl)> UpdateConnectionStatusAsync(
         ITunnelClient client, Task connecting, CliDisplay display, PairedAccess? access,
-        Func<int> readyVersion, bool initialReady, int observedVersion)
+        RequestInspector? inspector, bool json, string? profileName, Func<int> readyVersion, bool initialReady, int observedVersion,
+        string? announcedUrl)
     {
-        if (!initialReady && connecting.IsCompleted) { await connecting; initialReady = true; }
-        var status = initialReady ? client.Connection.State == HubConnectionState.Connected && client.TunnelUrl is not null
-            ? "Connected" : "Reconnecting" : "Connecting";
-        if (status != display.View.Status) display.SetView(display.View with { Status = status, Qr = null });
-        if (status == "Connected" && (observedVersion != readyVersion() || display.View.PublicUrl != client.TunnelUrl))
+        return UpdateAsync();
+        async Task<(bool, int, string?)> UpdateAsync()
         {
-            RefreshQr(client, display, access);
-            observedVersion = readyVersion();
+            if (!initialReady && connecting.IsCompleted) { await connecting; initialReady = true; }
+            var status = initialReady ? client.Connection.State == HubConnectionState.Connected && client.TunnelUrl is not null
+                ? "Connected" : "Reconnecting" : "Connecting";
+            if (status != display.View.Status) display.SetView(display.View with { Status = status, Qr = null });
+            if (status == "Connected" && (observedVersion != readyVersion() || display.View.PublicUrl != client.TunnelUrl))
+            {
+                var previousUrl = announcedUrl;
+                RefreshQr(client, display, access);
+                observedVersion = readyVersion();
+                if (json && client.TunnelUrl is { } url)
+                {
+                    var subdomain = client is HttpTunnelClient tunnel ? tunnel.Subdomain : null;
+                    var evt = previousUrl is null ? "ready" : url == previousUrl ? "reconnected" : "updated";
+                    WriteTunnelEvent(evt, url, subdomain, profileName, inspector?.Url);
+                    announcedUrl = url;
+                }
+            }
+            if (access is not null) display.SetView(display.View.WithDevices(access.State.Devices));
+            return (initialReady, observedVersion, announcedUrl);
         }
-        if (access is not null) display.SetView(display.View.WithDevices(access.State.Devices));
-        return (initialReady, observedVersion);
+    }
+
+    private static void WriteTunnelEvent(string evt, string url, string? subdomain, string? name, string? inspector)
+    {
+        var json = JsonSerializer.Serialize(new CliTunnelEvent
+        {
+            Event = evt, Url = url, Subdomain = subdomain, Name = name, Inspector = inspector,
+        }, CliEventJsonContext.Default.CliTunnelEvent);
+        Console.Out.WriteLine(json);
+        Console.Out.Flush();
     }
 
     private static async Task<(string? Action, bool LineInput, Task<string?>? Input)> ReadActionAsync(
@@ -450,10 +502,24 @@ public class Program
     }
 
     private static async Task ExecuteActionAsync(string action, ITunnelClient client, CliDisplay display,
-        PairedAccess? access, CancellationToken cancellationToken)
+        PairedAccess? access, RequestInspector? inspector, CancellationToken cancellationToken)
     {
         try
         {
+            if (action is "i" or "inspector")
+            {
+                if (inspector is null) { display.Notice("The inspector is available for HTTP tunnels."); return; }
+                if (!display.Live) { display.Notice("Inspector: " + inspector.Url); return; }
+                display.SetView(display.View with { ShowInspector = !display.View.ShowInspector, InspectorUrl = inspector.Url });
+                return;
+            }
+            if (action.StartsWith("replay ", StringComparison.Ordinal))
+            {
+                if (inspector is null) { display.Notice("Replay is available for HTTP tunnels."); return; }
+                if (!long.TryParse(action["replay ".Length..].Trim(), out var id)) { display.Notice("Use replay <id>."); return; }
+                display.Notice(await inspector.ReplayAsync(id, cancellationToken));
+                return;
+            }
             if (action is "c" or "clear") { display.ClearActivity(); display.Notice("Activity cleared."); return; }
             if (action is "p" or "pair" && access is not null) { RefreshQr(client, display, access); return; }
             if (action == "back") { display.SetView(display.View with { Panel = DevicePanel.Closed, Notice = "" }); return; }

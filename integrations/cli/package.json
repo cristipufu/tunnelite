@@ -1,0 +1,34 @@
+{
+  "name": "@tunnelite/cli",
+  "version": "0.0.0",
+  "description": "Run the Tunnelite CLI with npx. The first run downloads the NativeAOT binary for this machine.",
+  "type": "module",
+  "bin": {
+    "tunnelite": "tunnelite.js"
+  },
+  "files": [
+    "tunnelite.js",
+    "lib",
+    "README.md"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cristipufu/tunnelite.git",
+    "directory": "integrations/cli"
+  },
+  "homepage": "https://tunnelite.com",
+  "bugs": "https://github.com/cristipufu/tunnelite/issues",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "tunnelite",
+    "tunnel",
+    "cli",
+    "ngrok"
+  ]
+}

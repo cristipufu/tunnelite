@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "tunnelite.fullname" . }}
+  labels:
+    {{- include "tunnelite.labels" . | nindent 4 }}
+data:
+  Caddyfile: |
+    {
+        email {{ include "tunnelite.email" . }}
+        http_port 9080
+        https_port 8443
+    }
+
+    {{ include "tunnelite.domain" . }}, *.{{ include "tunnelite.domain" . }} {
+        tls {
+            dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+        }
+        reverse_proxy 127.0.0.1:8080
+    }

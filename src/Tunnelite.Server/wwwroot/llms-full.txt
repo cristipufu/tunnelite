@@ -1,6 +1,6 @@
 # Tunnelite - Full Documentation
 
-> Tunnelite is an open-source .NET tool that lets you set up a secure connection between a public web address and an application running on your local machine. It effectively makes your local app accessible from the internet. Free to use, MIT-licensed, self-hostable, and a lightweight alternative to ngrok.
+> Tunnelite gives one local application a public URL. Free, MIT-licensed, and a lightweight alternative to ngrok.
 
 - Website: https://tunnelite.com
 - Source code: https://github.com/cristipufu/tunnelite
@@ -25,6 +25,15 @@
 
 ## Installation
 
+### Install script
+
+On macOS and Linux the script picks the NativeAOT archive, checks SHA256SUMS from the GitHub release, and copies `tunnelite` to `~/.local/bin` (or `/usr/local/bin` when run as root):
+
+    curl -fsSL https://tunnelite.com/install.sh | sh
+    tunnelite http://localhost:3000
+
+Set `TUNNELITE_VERSION` to pin a release.
+
 ### Homebrew
 
 On macOS and Linux, install from Homebrew Core (https://formulae.brew.sh/formula/tunnelite):
@@ -37,6 +46,10 @@ Update an existing Homebrew installation:
 
     brew update
     brew upgrade tunnelite
+
+### npm
+
+`npx @tunnelite/cli http://localhost:3000` downloads the NativeAOT binary for this machine from the GitHub release and checks SHA256SUMS. `npm install -g @tunnelite/cli` puts `tunnelite` on PATH. The Vite plugin is `@tunnelite/vite-plugin`.
 
 ### .NET tool
 
@@ -68,7 +81,9 @@ Create a tunnel to a local HTTP application:
 
     tunnelite http://localhost:3000
 
-The command returns a public URL with an auto-generated subdomain, for example `https://k7x2m9qa.tunnelite.com`. Requests sent to the public URL are forwarded to the local application, and every forwarded request is logged in the terminal with a timestamp, HTTP method and path.
+The command returns a public URL with an auto-generated subdomain, for example `https://k7x2m9qa.tunnelite.com`, and a QR code. Requests sent to the public URL are forwarded to the local application, and every forwarded request is logged in the terminal with a timestamp, HTTP method and path.
+
+`tunnelite http://localhost:3000 --name stripe` saves a desktop identity on this computer and restores the same protected address on every launch so other clients cannot claim it while offline. Press `i` for a loopback request inspector. Replay goes to the local app. The relay does not store bodies. `tunnelite --json` prints one JSON object per line on stdout (`event`, `url`, `subdomain`, `name`, `inspector`) and keeps running.
 
 While the tunnel is running, press `c` to clear the screen and `q` to quit. The tunnel closes when the process exits, and the client reconnects automatically if the connection drops.
 
@@ -110,24 +125,21 @@ Hop-by-hop headers (`Connection`, `Transfer-Encoding`, `Keep-Alive`, `Upgrade`, 
 
 ## Self-hosting
 
-Tunnelite allows you to self-host the server, giving you full control over your tunneling infrastructure. This is useful for organizations that require enhanced security or customization, and it is the only way to get TCP tunneling.
+Self-hosting moves the relay operator to you. It is also the only way to get TCP tunneling. Wildcard DNS is still required: point the apex name and `*.that.domain` at the machine before you start the stack.
 
-Steps:
+Release tags publish `ghcr.io/cristipufu/tunnelite`, `ghcr.io/cristipufu/tunnelite-caddy`, and `oci://ghcr.io/cristipufu/tunnelite-helm`. The chart runs one pod, with Caddy beside the relay. Pass `domain`, `email`, and `cloudflare.existingSecret`.
 
-1. Clone the repository: `git clone https://github.com/cristipufu/tunnelite`
-2. Configure the server project in `src/Tunnelite.Server` (`appsettings.json`). An Azure SignalR Service connection string (`ConnectionStrings:AzureSignalR`) is optional and only needed to scale out; without it the server uses in-process SignalR.
-3. Build and deploy the server (`dotnet publish -c Release`) on your own infrastructure. The repository includes a GitHub Actions workflow that deploys to Azure App Service.
+Copy `deploy/.env.example` to `deploy/.env`, set `TUNNELITE_DOMAIN`, `CADDY_EMAIL`, and `TUNNELITE_DNS_TOKEN` (a Cloudflare API token for the included Caddy build), then:
 
-Connect to your server from the CLI:
+    docker compose --env-file deploy/.env -f deploy/docker-compose.yml up --build
 
-    tunnelite http://localhost:3000 --publicUrl https://your-server-domain
+Connect the CLI:
 
-Requirements:
+    tunnelite http://localhost:3000 --publicUrl https://that.domain
 
-- A wildcard SSL certificate for your domain (for example `*.tunnel.example.com`)
-- A wildcard DNS record pointing to your server's IP address
+The server selects the tunnel using the first DNS label of the incoming `Host` header. TCP example:
 
-These allow Tunnelite to create secure subdomains for your tunnels and route traffic correctly to your self-hosted server. The server selects the tunnel using the first DNS label of the incoming `Host` header.
+    tunnelite tcp://localhost:5432 --publicUrl https://that.domain
 
 ## SDK usage (Tunnelite.Sdk)
 

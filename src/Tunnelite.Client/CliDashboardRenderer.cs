@@ -46,9 +46,38 @@ internal static class CliTheme
         {
             DevicePanel.Revoke => [(arrows, "Select"), ("enter", "Revoke"), ("esc", "Cancel"), ("q", "Quit")],
             DevicePanel.List => [(arrows, "Scroll"), ("esc", "Back"), ("r", "Revoke"), ("q", "Quit")],
-            _ when paired => [("q", "Quit"), ("p", "New QR"), ("d", "Devices"), ("r", "Revoke"), ("c", "Clear")],
-            _ => [("q", "Quit"), ("c", width >= 60 ? "Clear activity" : "Clear")],
+            // The longest row that stays on one line. A wrapped legend steals the row the QR needs.
+            _ when paired => FirstThatFits(width,
+                [("q", "Quit"), ("p", "New QR"), ("d", "Devices"), ("r", "Revoke"), ("c", "Clear"), ("i", "Inspector")],
+                [("q", "Quit"), ("p", "New QR"), ("d", "Devices"), ("r", "Revoke"), ("c", "Clear"), ("i", "Log")],
+                [("q", "Quit"), ("p", "QR"), ("d", "Dev"), ("r", "Rev"), ("c", "Clr"), ("i", "Log")]),
+            _ => FirstThatFits(width,
+                [("q", "Quit"), ("c", "Clear activity"), ("i", "Inspector")],
+                [("q", "Quit"), ("c", "Clear"), ("i", "Inspector")],
+                [("q", "Quit"), ("c", "Clear"), ("i", "Log")]),
         };
+    }
+
+    private static (string Key, string Label)[] FirstThatFits(int width, params (string Key, string Label)[][] options)
+    {
+        foreach (var option in options)
+        {
+            if (LegendLength(option, width) <= width) return option;
+        }
+        return options[^1];
+    }
+
+    private static int LegendLength((string Key, string Label)[] bindings, int width)
+    {
+        var keyPad = width < 54 ? 0 : 1;
+        var gap = width < 64 ? 1 : 3;
+        var total = 0;
+        for (var index = 0; index < bindings.Length; index++)
+        {
+            total += keyPad + bindings[index].Key.Length + keyPad + 1 + bindings[index].Label.Length;
+            if (index < bindings.Length - 1) total += gap;
+        }
+        return total;
     }
 }
 
@@ -316,6 +345,11 @@ internal static class CliDashboardRenderer
         if (spacious) connection.Add(Text.Empty);
         if (!minimal) connection.Add(new Text("FORWARDS TO", CliTheme.Strong));
         connection.Add(Address(localUrl));
+        if (view.ShowInspector && !string.IsNullOrEmpty(view.InspectorUrl))
+        {
+            if (!minimal) connection.Add(new Text("INSPECTOR", CliTheme.Strong));
+            connection.Add(Address(view.InspectorUrl));
+        }
         if (paired && view.Status == "Connected" && view.PairingUrl is not null && !omitPairingLink)
         {
             if (spacious) connection.Add(Text.Empty);
@@ -368,6 +402,7 @@ internal static class CliDashboardRenderer
             Address(view.PublicUrl ?? "Waiting for the relay...", primary: true),
             new Text($"{TerminalText.Clean(localUrl)} · {activity.Requests} req / {activity.Failures} err").Ellipsis(),
         };
+        if (view.ShowInspector && !string.IsNullOrEmpty(view.InspectorUrl)) rows.Add(Address(view.InspectorUrl));
         if (paired && view.Status == "Connected" && view.QrExpires is { } expires)
         {
             var remaining = expires - DateTimeOffset.UtcNow;

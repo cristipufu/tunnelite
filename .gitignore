@@ -154,6 +154,9 @@ coverage*.info
 # NCrunch
 _NCrunch_*
 .*crunch*.local.xml
+
+# Local Compose credentials. The example file stays tracked.
+deploy/.env
 nCrunchTemp_*
 
 # MightyMoose

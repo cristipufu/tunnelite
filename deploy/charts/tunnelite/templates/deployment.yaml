@@ -1,0 +1,107 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "tunnelite.fullname" . }}
+  labels:
+    {{- include "tunnelite.labels" . | nindent 4 }}
+spec:
+  # The relay keeps every tunnel in one process. A second pod would not see those tunnels.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "tunnelite.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "tunnelite.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: tunnelite
+          image: {{ include "tunnelite.serverImage" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: relay
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_URLS
+              value: http://+:8080
+            - name: ASPNETCORE_FORWARDEDHEADERS_ENABLED
+              value: "true"
+            - name: TUNNELITE_DOMAIN
+              value: {{ include "tunnelite.domain" . | quote }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: relay
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: relay
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+        - name: caddy
+          image: {{ include "tunnelite.caddyImage" . }}
+          imagePullPolicy: {{ .Values.caddy.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 9080
+              protocol: TCP
+            - name: https
+              containerPort: 8443
+              protocol: TCP
+            - name: https-udp
+              containerPort: 8443
+              protocol: UDP
+          env:
+            - name: TUNNELITE_DOMAIN
+              value: {{ include "tunnelite.domain" . | quote }}
+            - name: CADDY_EMAIL
+              value: {{ include "tunnelite.email" . | quote }}
+            - name: CLOUDFLARE_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "tunnelite.dnsSecret" . }}
+                  key: {{ .Values.cloudflare.secretKey }}
+          volumeMounts:
+            - name: caddyfile
+              mountPath: /etc/caddy/Caddyfile
+              subPath: Caddyfile
+            - name: caddy-data
+              mountPath: /data
+            - name: caddy-config
+              mountPath: /config
+          readinessProbe:
+            tcpSocket:
+              port: https
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          {{- with .Values.caddyResources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      volumes:
+        - name: caddyfile
+          configMap:
+            name: {{ include "tunnelite.fullname" . }}
+        - name: caddy-data
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "tunnelite.fullname" . }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        - name: caddy-config
+          emptyDir: {}

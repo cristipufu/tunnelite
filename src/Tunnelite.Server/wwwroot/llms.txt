@@ -1,8 +1,8 @@
 # Tunnelite
 
-> Tunnelite is an open-source .NET tool that sets up a secure connection between a public web address and an application running on your local machine, making your local app accessible from the internet. It is free to use, MIT-licensed, self-hostable, and a lightweight alternative to ngrok.
+> Tunnelite gives one local application a public URL. Run one command, scan the QR code, and a phone opens the site with nothing installed. It is free, MIT-licensed, and a lightweight alternative to ngrok.
 
-Install with Homebrew on macOS and Linux using `brew install tunnelite`, or as a .NET global tool with `dotnet tool install --global Tunnelite`. Homebrew installs the required .NET dependency automatically; no additional tap is needed. Then run `tunnelite http://localhost:3000` to get a public HTTPS URL with an auto-generated subdomain. The managed server at tunnelite.com supports HTTP(S), WebSocket (ws/wss) and Server-Sent Events tunneling; TCP tunneling is available when you self-host the server.
+Install on macOS and Linux with `curl -fsSL https://tunnelite.com/install.sh | sh`, then `tunnelite http://localhost:3000`. Homebrew (`brew install tunnelite`), `npx @tunnelite/cli`, and `dotnet tool install --global Tunnelite` are the other install paths. `tunnelite http://localhost:3000 --name stripe` saves a desktop identity on the computer that runs the CLI and keeps the same protected address across restarts so other clients cannot claim it while offline. The managed server at tunnelite.com supports HTTP(S), WebSocket (ws/wss) and Server-Sent Events. TCP tunneling is available when you self-host the server.
 
 Typical use cases: exposing locally-hosted web apps for testing or demos, testing and debugging webhook integrations, sharing dev builds during hackathons, and giving internet access to services behind firewalls without opening inbound ports.
 
@@ -16,6 +16,8 @@ Typical use cases: exposing locally-hosted web apps for testing or demos, testin
 - [GitHub repository](https://github.com/cristipufu/tunnelite): MIT-licensed source for the CLI, SDK, ASP.NET Core integration and server
 - [Tunnelite on Homebrew](https://formulae.brew.sh/formula/tunnelite): Install the CLI on macOS and Linux with `brew install tunnelite`
 - [Tunnelite on NuGet](https://www.nuget.org/packages/Tunnelite): The `tunnelite` command-line tool
+- [@tunnelite/cli on npm](https://www.npmjs.com/package/@tunnelite/cli): `npx @tunnelite/cli http://localhost:3000`
+- [@tunnelite/vite-plugin on npm](https://www.npmjs.com/package/@tunnelite/vite-plugin): starts `tunnelite` when the Vite dev server listens
 - [GitHub Releases](https://github.com/cristipufu/tunnelite/releases/latest): Standalone `tunnelite` executables for Linux, macOS and Windows, no .NET runtime needed
 - [Tunnelite.Sdk on NuGet](https://www.nuget.org/packages/Tunnelite.Sdk): .NET library with HttpTunnelClient and TcpTunnelClient
 - [Tunnelite.AspNetCore on NuGet](https://www.nuget.org/packages/Tunnelite.AspNetCore): `app.UseTunnelite()` middleware that tunnels an ASP.NET Core app on startup
@@ -26,5 +28,10 @@ Typical use cases: exposing locally-hosted web apps for testing or demos, testin
 
 ## Optional
 
+- [Open localhost on a phone](https://tunnelite.com/phone): QR code, and `tunnelite serve` for browsers you pair
+- [GitHub webhooks](https://tunnelite.com/github-webhooks): `tunnelite http://localhost:3000 --name github`
+- [Stripe webhooks](https://tunnelite.com/stripe-webhooks): `tunnelite http://localhost:3000 --name stripe`
+- [Self-host](https://tunnelite.com/self-host): Docker Compose, the Helm chart `oci://ghcr.io/cristipufu/tunnelite-helm`, and wildcard DNS
+- [GitHub Action](https://github.com/cristipufu/tunnelite/blob/master/docs/github-action.md): public tunnel for a job, `--json` and `--name`
 - [Website](https://tunnelite.com): Landing page
 - [License](https://github.com/cristipufu/tunnelite/blob/master/LICENSE): MIT License

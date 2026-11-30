@@ -86,3 +86,5 @@ internal sealed class ProfileData
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, WriteIndented = true)]
 [JsonSerializable(typeof(ProfileData))]
 internal partial class CliJsonContext : JsonSerializerContext;
+
+

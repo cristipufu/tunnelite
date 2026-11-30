@@ -1,0 +1,148 @@
+name: Packages
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    name: Publish images and Helm chart
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version from tag
+        id: version
+        shell: bash
+        env:
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          if [[ "$REF" == refs/tags/v* ]]; then
+            version="${REF_NAME#v}"
+            latest=true
+            [[ "$version" == *-* ]] && latest=false
+          else
+            version="0.0.0-ci.${RUN_NUMBER}"
+            latest=false
+          fi
+          # Docker tags and Helm chart versions share this string. Keep it to a SemVer
+          # the registries accept, and keep the tag name out of the shell.
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z]+)*$ ]]; then
+            echo "Refusing to publish version: ${version}" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Relay image metadata
+        id: relay
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/tunnelite
+          labels: |
+            org.opencontainers.image.title=tunnelite
+            org.opencontainers.image.description=Tunnelite relay
+            org.opencontainers.image.licenses=MIT
+          tags: |
+            type=raw,value=${{ steps.version.outputs.version }}
+            type=raw,value=latest,enable=${{ steps.version.outputs.latest == 'true' }}
+
+      - name: Build and push the relay
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: ${{ startsWith(github.ref, 'refs/tags/') }}
+          tags: ${{ steps.relay.outputs.tags }}
+          labels: ${{ steps.relay.outputs.labels }}
+          cache-from: type=gha,scope=relay
+          cache-to: type=gha,scope=relay,mode=max
+
+      - name: Caddy image metadata
+        id: caddy
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/tunnelite-caddy
+          labels: |
+            org.opencontainers.image.title=tunnelite-caddy
+            org.opencontainers.image.description=Caddy build for Tunnelite with the Cloudflare DNS module
+            org.opencontainers.image.licenses=MIT
+          tags: |
+            type=raw,value=${{ steps.version.outputs.version }}
+            type=raw,value=latest,enable=${{ steps.version.outputs.latest == 'true' }}
+
+      - name: Build and push Caddy
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/Caddy.Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: ${{ startsWith(github.ref, 'refs/tags/') }}
+          tags: ${{ steps.caddy.outputs.tags }}
+          labels: ${{ steps.caddy.outputs.labels }}
+          cache-from: type=gha,scope=caddy
+          cache-to: type=gha,scope=caddy,mode=max
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.17.3
+
+      - name: Lint and package the chart
+        shell: bash
+        env:
+          OWNER: ${{ github.repository_owner }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          helm lint deploy/charts/tunnelite
+          helm template tunnelite deploy/charts/tunnelite \
+            --set domain=tunnel.example.com \
+            --set email=ops@example.com \
+            --set cloudflare.apiToken=dummy >/tmp/tunnelite-helm.yaml
+          grep -q 'replicas: 1' /tmp/tunnelite-helm.yaml
+          grep -q "ghcr.io/${OWNER}/tunnelite:" /tmp/tunnelite-helm.yaml
+          grep -q '127.0.0.1:8080' /tmp/tunnelite-helm.yaml
+          helm package deploy/charts/tunnelite \
+            --version "$VERSION" \
+            --app-version "$VERSION" \
+            --destination /tmp/charts
+
+      - name: Push the chart
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          OWNER: ${{ github.repository_owner }}
+          VERSION: ${{ steps.version.outputs.version }}
+          ACTOR: ${{ github.actor }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GH_TOKEN" | helm registry login ghcr.io -u "$ACTOR" --password-stdin
+          helm push "/tmp/charts/tunnelite-helm-${VERSION}.tgz" "oci://ghcr.io/${OWNER}"
+
+      # GITHUB_TOKEN can publish, and the source label links the image to this repository.
+      # Changing a package from private to public needs the account's package setting the first time.
+      - name: Note the package pages
+        run: |
+          echo "ghcr.io/${{ github.repository_owner }}/tunnelite:${{ steps.version.outputs.version }}"
+          echo "ghcr.io/${{ github.repository_owner }}/tunnelite-caddy:${{ steps.version.outputs.version }}"
+          echo "oci://ghcr.io/${{ github.repository_owner }}/tunnelite-helm"

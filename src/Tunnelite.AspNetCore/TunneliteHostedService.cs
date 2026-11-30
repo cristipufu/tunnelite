@@ -18,9 +18,13 @@ internal sealed class TunneliteHostedService(IServer server, IHostApplicationLif
             ?? throw new InvalidOperationException("Unable to determine the local application URL.");
         var uri = new UriBuilder(address);
         if (uri.Host is "0.0.0.0" or "[::]" or "::") uri.Host = "127.0.0.1";
+        var paired = options.Access is not null || options.Identity is not null;
+        Guid? clientId = paired ? null : options.ClientId;
+        if (clientId == Guid.Empty) clientId = null;
         await using var client = new HttpTunnelClient(new HttpTunnelRequest
         {
-            ClientId = Guid.NewGuid(), PublicUrl = options.PublicUrl, LocalUrl = uri.Uri.ToString().TrimEnd('/'),
+            ClientId = clientId, Subdomain = paired ? null : options.Subdomain,
+            PublicUrl = options.PublicUrl, LocalUrl = uri.Uri.ToString().TrimEnd('/'),
             Access = options.Access!, OwnerToken = options.Identity?.Secret!,
             AllowUntrustedLocalCertificates = options.AllowUntrustedLocalCertificates,
         }, null);

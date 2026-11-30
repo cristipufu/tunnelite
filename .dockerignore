@@ -1,0 +1,6 @@
+**/.git
+**/bin
+**/obj
+**/.vs
+**/.env
+test

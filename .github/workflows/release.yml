@@ -231,3 +231,72 @@ jobs:
               --title "$tag" \
               --generate-notes
           fi
+
+  npm:
+    name: npm packages
+    needs: release
+    # A manual run builds artifacts but publishes nothing. The GitHub release
+    # must exist first: @tunnelite/cli downloads those assets on first run.
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Trusted publishing exchanges this OIDC token for a short-lived npm token.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # setup-node's registry-url writes an empty _authToken line, which stops
+      # the OIDC exchange. Node 22's bundled npm is also older than trusted publishing.
+      - name: npm 11
+        run: npm install -g npm@^11.15.0
+
+      - name: Version from tag
+        id: version
+        shell: bash
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${REF_NAME#v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z]+)*$ ]]; then
+            echo "Refusing to publish version: ${version}" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$version" == *-* ]]; then
+            echo "dist_tag=next" >> "$GITHUB_OUTPUT"
+          else
+            echo "dist_tag=latest" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Test the CLI launcher and Vite plugin
+        run: node --test integrations/cli/release.test.js integrations/vite-plugin-tunnelite/index.test.js
+
+      - name: Publish
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          DIST_TAG: ${{ steps.version.outputs.dist_tag }}
+        run: |
+          set -euo pipefail
+          publish() {
+            local dir="$1"
+            local name
+            name="$(node -p "require('${dir}/package.json').name")"
+            if npm view "${name}@${VERSION}" version >/dev/null 2>&1; then
+              echo "${name}@${VERSION} is already on npm, skipping"
+              return
+            fi
+            (
+              cd "$dir"
+              npm pkg set "version=${VERSION}"
+              npm publish --access public --tag "$DIST_TAG" --provenance
+            )
+          }
+          publish integrations/cli
+          publish integrations/vite-plugin-tunnelite

@@ -3,12 +3,36 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://tunnelite.com/</loc>
-    <lastmod>2026-09-10</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://tunnelite.com/og-image.png</image:loc>
-      <image:title>Tunnelite - Secure tunneling to your local applications</image:title>
+      <image:title>Tunnelite - Your localhost. One link away.</image:title>
     </image:image>
+  </url>
+  <url>
+    <loc>https://tunnelite.com/phone</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://tunnelite.com/github-webhooks</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://tunnelite.com/stripe-webhooks</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://tunnelite.com/self-host</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
 </urlset>

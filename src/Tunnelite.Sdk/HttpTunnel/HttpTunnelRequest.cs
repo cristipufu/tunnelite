@@ -12,6 +12,9 @@ public class HttpTunnelRequest
     /// <summary>The desktop identity secret; sent only as an authorization header to the relay.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public string OwnerToken { get; set; }
+    /// <summary>Optional local observer. It is not sent to the relay.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Action<HttpExchange> OnExchange { get; set; }
     /// <summary>Version 2 forwards SSE through the streaming HTTP path, including response status and headers.</summary>
     public int ProtocolVersion { get; set; } = 2;
     /// <summary>The active SignalR connection, populated by HttpTunnelClient during registration.</summary>

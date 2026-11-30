@@ -73,6 +73,24 @@ public class CliDisplayTests
     }
 
     [Fact]
+    public void The_inspector_address_stays_hidden_until_requested_and_is_literal_text()
+    {
+        var (display, console, output) = Create(100, 40);
+        var url = "http://127.0.0.1:9/token\u001b[2J";
+        display.SetView(new("Connected", "https://example.tunnelite.com", InspectorUrl: url));
+        console.Write(display.Render());
+        Assert.DoesNotContain("127.0.0.1", output.ToString());
+
+        output.GetStringBuilder().Clear();
+        display.SetView(display.View with { ShowInspector = true });
+        console.Write(display.Render());
+        var rendered = output.ToString();
+        Assert.Contains("http://127.0.0.1:9/token", rendered);
+        Assert.Contains("INSPECTOR", rendered);
+        Assert.DoesNotContain("\u001b", rendered, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_pairing_link_remains_complete_when_the_qr_cannot_fit()
     {
         var (display, console, output) = Create(50, 18, paired: true);

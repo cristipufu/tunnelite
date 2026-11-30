@@ -435,6 +435,34 @@ public class SubdomainReservationTests(BareTunnelHost host) : IClassFixture<Bare
     }
 
     [Fact]
+    public async Task A_subdomain_held_by_another_client_returns_subdomain_taken()
+    {
+        var owner = Guid.NewGuid();
+        await using var ownerConnection = new HubConnectionBuilder()
+            .WithUrl(host.PublicUrl + "/wsshttptunnel?clientId=" + owner).Build();
+        await ownerConnection.StartAsync();
+        using var created = await _client.PostAsync(
+            "/tunnelite/tunnel",
+            new StringContent(
+                $$"""{"clientId":"{{owner}}","localUrl":"http://localhost:3000","subdomain":"held-by-owner"}""",
+                Encoding.UTF8, "application/json"));
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+
+        var other = Guid.NewGuid();
+        await using var otherConnection = new HubConnectionBuilder()
+            .WithUrl(host.PublicUrl + "/wsshttptunnel?clientId=" + other).Build();
+        await otherConnection.StartAsync();
+        using var refused = await _client.PostAsync(
+            "/tunnelite/tunnel",
+            new StringContent(
+                $$"""{"clientId":"{{other}}","localUrl":"http://localhost:3000","subdomain":"held-by-owner"}""",
+                Encoding.UTF8, "application/json"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        Assert.Contains("\"code\":\"subdomain_taken\"", await refused.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Multiple_tunnels_on_a_single_server_route_independently_and_isolate_disconnects()
     {
         await using var secondApp = await LocalApp.StartAsync();

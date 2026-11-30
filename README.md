@@ -40,12 +40,18 @@
 ## Quick start
 
 ```bash
-# macOS / Linux with Homebrew
-brew install tunnelite
+# macOS / Linux
+curl -fsSL https://tunnelite.com/install.sh | sh
 tunnelite http://localhost:3000
 ```
 
-You can also install the [.NET tool](#net-tool) or download a [standalone binary](#standalone-binaries).
+Homebrew (`brew install tunnelite`), npm, and the [.NET tool](#net-tool) are the other install paths. Windows uses the [release zip](#standalone-binaries). The install script checks `SHA256SUMS` and copies `tunnelite` to `~/.local/bin`, or to `/usr/local/bin` when it runs as root.
+
+```bash
+npx @tunnelite/cli http://localhost:3000
+```
+
+`npm install -g @tunnelite/cli` puts `tunnelite` on `PATH`. The Vite plugin is `@tunnelite/vite-plugin`.
 
 ## Installation
 
@@ -111,11 +117,12 @@ This command returns a public URL with an auto-generated subdomain and automatic
 | `<localUrl>` | The local URL to tunnel to. Use `http://` or `https://` for web applications, or `tcp://host:port` for raw TCP (self-hosted servers only). |
 | `--publicUrl <url>` | The tunnel server to connect to. Defaults to `https://tunnelite.com`. |
 | `--log <level>` | Client log verbosity: `Trace`, `Debug`, `Information`, `Warning`, `Error` or `Critical`. |
-| `--name <name>` | Optional label for a saved paired-tunnel setup on your computer (default: `default`). Does not choose the public hostname. |
-| `--identity-file <path>` | Use an explicit desktop profile file in paired mode. |
+| `--json` | Write tunnel events to stdout as one JSON object per line (`event`, `url`, `subdomain`, `name`, `inspector`). Other messages go to stderr. |
+| `--name <name>` | Saved setup name. Paired mode uses `default` when omitted. On a public tunnel, keeps the same protected address across restarts. |
+| `--identity-file <path>` | Explicit desktop profile file storing the tunnel identity (and paired devices in paired mode). |
 | `--insecure-local` | Explicitly allow an untrusted HTTPS development certificate on a loopback target. Relay certificates are always verified. |
 
-Interactive terminals show a live dashboard: requests update one activity entry instead of scrolling past. Press `c` to reset activity or `q` to quit. See [CLI controls](docs/cli.md) for device management and plain-text output.
+Interactive terminals show a live dashboard: requests update one activity entry instead of scrolling past. Press `c` to reset activity, `i` to show the local request inspector, or `q` to quit. The inspector is a page on `127.0.0.1` that lists recent requests and can send one to your app again. See [CLI controls](docs/cli.md) for device management, replay, and plain-text output.
 
 ### Test your local website from your phone
 
@@ -128,6 +135,14 @@ Start your website on your computer, then run the command above, replacing `3000
 Your phone doesn't need Tunnelite installed or the same Wi-Fi connection. **Anyone with the public URL can open the site.**
 
 If your dev server rejects the tunnel's hostname, see [dev-server host settings](docs/paired-access.md#development-servers-with-host-checks).
+
+### Keep the same address for a webhook
+
+```bash
+tunnelite http://localhost:3000 --name stripe
+```
+
+`--name` stores a cryptographic desktop identity on your computer. Every launch with that name restores the same protected address, and other clients cannot claim it while Tunnelite is stopped, so your webhook configuration never has to change. A launch without `--name` gets a fresh random address every time.
 
 ### Only allow phones or browsers you pair
 
@@ -185,6 +200,17 @@ Tunnelite allows you to self-host the server, giving you full control over your 
 - Wildcard DNS record pointing to your server's IP address
 
 These allow Tunnelite to create secure subdomains for your tunnels and properly route traffic to your self-hosted server. The server project is `src/Tunnelite.Server`; the [deploy workflow](.github/workflows/deploy.yml) shows how the managed instance is published to Azure App Service.
+
+Release tags publish the images and Helm chart to the GitHub Container registry:
+
+```bash
+docker pull ghcr.io/cristipufu/tunnelite:1.2.3
+helm install tunnelite oci://ghcr.io/cristipufu/tunnelite-helm --version 1.2.3 \
+  --set domain=tunnel.example.com --set email=you@example.com \
+  --set cloudflare.existingSecret=tunnelite-dns
+```
+
+The chart runs a single pod. Compose from the repository (`deploy/docker-compose.yml`) builds the same stack locally. The [self-host page](https://tunnelite.com/self-host) has the full steps.
 
 Once your server is up, point the client at it:
 

@@ -67,6 +67,8 @@ npm run dev
 
 See [Vite's allowed-host documentation](https://vite.dev/config/server-options#server-allowedhosts) for allowing a single hostname instead.
 
+The Vite plugin `@tunnelite/vite-plugin` (`integrations/vite-plugin-tunnelite`) starts `tunnelite`, prints the public URL, and automatically adds the relay domain to Vite's `server.allowedHosts`.
+
 ## Local HTTPS
 
 Ordinary tunnels keep their existing development-certificate behavior. Paired mode verifies local HTTPS certificates by default. For an untrusted loopback development certificate, explicitly pass `--insecure-local`.

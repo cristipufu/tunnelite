@@ -12,6 +12,51 @@ public class HttpTunnelStore
     // clientId, connectionId
     public ConcurrentDictionary<Guid, HttpTunnelSession> Connections { get; } = new();
 
+    private int _activeTunnels;
+
+    /// <summary>Optional self-hosted apex domain (e.g. <c>tunnel.example.com</c>) so <c>/</c> and <c>/health</c> work there too.</summary>
+    public string? PublicDomain { get; init; }
+
+    /// <summary>Tunnels currently registered on this process. Maintained on register and teardown.</summary>
+    public int ActiveTunnels => Volatile.Read(ref _activeTunnels);
+
+    public bool IsApexHost(string host) =>
+        (!string.IsNullOrEmpty(PublicDomain) && host.Equals(PublicDomain, StringComparison.OrdinalIgnoreCase))
+        || host.Split('.')[0].Equals("tunnelite", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Inserts a new tunnel or replaces this connection's own registration. The count changes only when a dictionary entry is added.</summary>
+    internal bool TryRegister(string subdomain, HttpTunnelRequest payload, Func<HttpTunnelRequest, bool> canReplace, out HttpTunnelRequest registered)
+    {
+        while (true)
+        {
+            if (Tunnels.TryAdd(subdomain, payload))
+            {
+                Interlocked.Increment(ref _activeTunnels);
+                registered = payload;
+                return true;
+            }
+
+            if (!Tunnels.TryGetValue(subdomain, out var current)) continue;
+            if (!canReplace(current))
+            {
+                registered = current;
+                return false;
+            }
+
+            if (!Tunnels.TryUpdate(subdomain, payload, current)) continue;
+            registered = payload;
+            return true;
+        }
+    }
+
+    /// <summary>Removes this registration only. A replacement that already owns the name stays counted.</summary>
+    internal bool TryRemoveRegistration(string subdomain, HttpTunnelRequest payload)
+    {
+        if (!Tunnels.TryRemove(new KeyValuePair<string, HttpTunnelRequest>(subdomain, payload))) return false;
+        Interlocked.Decrement(ref _activeTunnels);
+        return true;
+    }
+
     /// <summary>
     /// True only when the request targets a bare <c>localhost</c> host header over a direct loopback connection
     /// (without reverse-proxy forwarding headers). Prevents <c>localhost.tunnelite.com</c> or spoofed remote
@@ -21,6 +66,8 @@ public class HttpTunnelStore
         context.Request.Host.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
         && !context.Request.Headers.ContainsKey("X-Forwarded-For")
         && !context.Request.Headers.ContainsKey("X-Forwarded-Host")
+        && !context.Request.Headers.ContainsKey("X-Forwarded-Proto")
+        && !context.Request.Headers.ContainsKey("X-Original-For")
         && !context.Request.Headers.ContainsKey("X-ARR-SSL")
         && (context.Connection.RemoteIpAddress is null || IPAddress.IsLoopback(context.Connection.RemoteIpAddress));
 
@@ -40,6 +87,7 @@ public class HttpTunnelStore
         }
 
         var host = context.Request.Host.Host;
+        if (IsApexHost(host) || IPAddress.TryParse(host, out _)) return null;
         var dot = host.IndexOf('.');
         if (dot <= 0) return null;
 
@@ -88,13 +136,14 @@ public sealed class HttpTunnelSession(string connectionId, CancellationToken dis
                 || (payload.ConnectionId is not null && payload.ConnectionId != ConnectionId)
                 || !ReferenceEquals(store.Connections.GetValueOrDefault(payload.ClientId), this)) return 425;
             if (_tunnel is not null && _tunnel.Subdomain != payload.Subdomain) return 409;
-            var registered = store.Tunnels.AddOrUpdate(payload.Subdomain!, payload, (_, previous) =>
-                previous.ClientId == payload.ClientId && ReferenceEquals(store.Connections.GetValueOrDefault(payload.ClientId), this) ? payload : previous);
-            if (!ReferenceEquals(registered, payload))
+            var owned = store.TryRegister(payload.Subdomain!, payload, previous =>
+                previous.ClientId == payload.ClientId && ReferenceEquals(store.Connections.GetValueOrDefault(payload.ClientId), this),
+                out var registered);
+            if (!owned || !ReferenceEquals(registered, payload))
                 return ReferenceEquals(store.Connections.GetValueOrDefault(payload.ClientId), this) ? 409 : 425;
             if (!ReferenceEquals(store.Connections.GetValueOrDefault(payload.ClientId), this))
             {
-                store.Tunnels.TryRemove(new KeyValuePair<string, HttpTunnelRequest>(payload.Subdomain!, payload));
+                store.TryRemoveRegistration(payload.Subdomain!, payload);
                 return 425;
             }
             _tunnel = payload;
@@ -109,7 +158,7 @@ public sealed class HttpTunnelSession(string connectionId, CancellationToken dis
         try
         {
             _closed = true;
-            if (_tunnel is not null) store.Tunnels.TryRemove(new KeyValuePair<string, HttpTunnelRequest>(_tunnel.Subdomain!, _tunnel));
+            if (_tunnel is not null) store.TryRemoveRegistration(_tunnel.Subdomain!, _tunnel);
         }
         finally { _registration.Release(); }
     }

@@ -1,0 +1,39 @@
+# Image tags default to the chart appVersion, which a release sets to the git tag.
+image:
+  repository: ghcr.io/cristipufu/tunnelite
+  tag: ""
+  pullPolicy: IfNotPresent
+
+caddy:
+  image:
+    repository: ghcr.io/cristipufu/tunnelite-caddy
+    tag: ""
+    pullPolicy: IfNotPresent
+
+# Apex name. Wildcard DNS for this name and *.this name points at the Service.
+domain: ""
+# ACME account mail. Caddy uses DNS-01, so port 80 is not required for issuance.
+email: ""
+
+cloudflare:
+  # Prefer existingSecret. A token passed here is stored in a Secret by the chart.
+  apiToken: ""
+  existingSecret: ""
+  secretKey: CLOUDFLARE_API_TOKEN
+
+service:
+  type: LoadBalancer
+  annotations: {}
+
+# Certificate storage. The relay itself keeps no tunnel state on disk.
+persistence:
+  enabled: true
+  size: 1Gi
+  storageClass: ""
+
+resources: {}
+caddyResources: {}
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""

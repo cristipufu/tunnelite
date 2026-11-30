@@ -32,6 +32,12 @@ public class HttpTunnelClient : ITunnelClient, IAsyncDisposable
         }
     }
 
+    /// <summary>The subdomain the relay assigned. Available once <see cref="Connected"/> has run.</summary>
+    public string? Subdomain => _currentTunnel?.Subdomain;
+
+    /// <summary>The client id sent to the relay. A remembered public tunnel passes the same value on the next launch.</summary>
+    public Guid ClientId => Tunnel.ClientId ?? Guid.Empty;
+
     private static readonly HttpClientHandler LocalHttpClientHandler = new()
     {
         UseCookies = false,
@@ -238,6 +244,11 @@ public class HttpTunnelClient : ITunnelClient, IAsyncDisposable
         try { diagnostic?.Invoke(method, path); } catch { /* Diagnostics cannot interrupt transport cleanup. */ }
     }
 
+    private static void Emit(Action<HttpExchange>? diagnostic, HttpExchange value)
+    {
+        try { diagnostic?.Invoke(value); } catch { /* Diagnostics cannot interrupt transport cleanup. */ }
+    }
+
     private async Task TunnelHttpConnectionAsync(HttpConnection httpConnection)
     {
         var publicUrl = Tunnel.PublicUrl;
@@ -253,17 +264,29 @@ public class HttpTunnelClient : ITunnelClient, IAsyncDisposable
             // Prepare the request to the local server
             using var localRequest = new HttpRequestMessage(new HttpMethod(httpConnection.Method), httpConnection.Path);
 
+            // Set the content of the local request to stream the data from the public response.
+            var observe = Tunnel.OnExchange is not null;
+            var requestBody = observe
+                ? new PrefixStream(await publicResponse.Content.ReadAsStreamAsync(), HttpExchange.BodyCap)
+                : null;
+            localRequest.Content = new StreamContent(requestBody ?? await publicResponse.Content.ReadAsStreamAsync());
+
             // Copy headers from public response to local request
             foreach (var (key, value) in publicResponse.Headers)
             {
                 if (key.StartsWith("X-TR-", StringComparison.OrdinalIgnoreCase))
                 {
-                    localRequest.Headers.TryAddWithoutValidation(key[5..], value);
+                    var headerName = key[5..];
+                    if (headerName.Equals("Content-Type", StringComparison.OrdinalIgnoreCase)
+                        || headerName.Equals("Content-Length", StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    if (!localRequest.Headers.TryAddWithoutValidation(headerName, value))
+                    {
+                        localRequest.Content.Headers.TryAddWithoutValidation(headerName, value);
+                    }
                 }
             }
 
-            // Set the content of the local request to stream the data from the public response
-            localRequest.Content = new StreamContent(await publicResponse.Content.ReadAsStreamAsync());
             if (httpConnection.ContentType != null)
             {
                 localRequest.Content.Headers.ContentType = MediaTypeHeaderValue.Parse(httpConnection.ContentType);
@@ -295,7 +318,22 @@ public class HttpTunnelClient : ITunnelClient, IAsyncDisposable
             }
             using var active = CancellationTokenSource.CreateLinkedTokenSource(revoked, _lifetime.Token);
             using var localResponse = await _localHttpClient.SendAsync(localRequest, HttpCompletionOption.ResponseHeadersRead, active.Token);
-            await ForwardResponseAsync(requestUrl, localResponse, active.Token);
+            var responseBody = await ForwardResponseAsync(requestUrl, localResponse, active.Token, observe);
+            if (observe)
+            {
+                Emit(Tunnel.OnExchange, new HttpExchange
+                {
+                    Method = httpConnection.Method ?? "",
+                    Path = httpConnection.Path ?? "",
+                    Status = (int)localResponse.StatusCode,
+                    RequestHeaders = CaptureHeaders(localRequest.Headers, localRequest.Content?.Headers),
+                    ResponseHeaders = CaptureHeaders(localResponse.Headers, localResponse.Content?.Headers),
+                    RequestBody = requestBody?.Copy() ?? [],
+                    ResponseBody = responseBody?.Copy() ?? [],
+                    RequestBodyTruncated = requestBody?.Truncated == true,
+                    ResponseBodyTruncated = responseBody?.Truncated == true,
+                });
+            }
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
         catch (OperationCanceledException) when (revoked.IsCancellationRequested)
@@ -312,7 +350,7 @@ public class HttpTunnelClient : ITunnelClient, IAsyncDisposable
         }
     }
 
-    private async Task ForwardResponseAsync(string requestUrl, HttpResponseMessage localResponse, CancellationToken cancellationToken)
+    private async Task<PrefixStream?> ForwardResponseAsync(string requestUrl, HttpResponseMessage localResponse, CancellationToken cancellationToken, bool captureBody = false)
     {
         // Prepare the request back to the public server
         using var publicRequest = ControlRequest(HttpMethod.Post, requestUrl);
@@ -340,13 +378,50 @@ public class HttpTunnelClient : ITunnelClient, IAsyncDisposable
         }
 
         // Set the content of the public request to stream from the local response
-        publicRequest.Content = new StreamingContent(await localResponse.Content.ReadAsStreamAsync(cancellationToken), cancellationToken);
+        var responseStream = await localResponse.Content.ReadAsStreamAsync(cancellationToken);
+        PrefixStream? responseBody = null;
+        if (captureBody)
+        {
+            responseBody = new PrefixStream(responseStream, HttpExchange.BodyCap);
+            responseStream = responseBody;
+        }
+        publicRequest.Content = new StreamingContent(responseStream, cancellationToken);
 
         // Send the response back to the public server
         var transfer = string.Equals(localResponse.Content.Headers.ContentType?.MediaType, "text/event-stream", StringComparison.OrdinalIgnoreCase)
             ? SseServerHttpClient : ServerHttpClient;
         using var response = await transfer.SendAsync(publicRequest, cancellationToken);
         response.EnsureSuccessStatusCode();
+        return responseBody;
+    }
+
+    private static List<HttpHeader> CaptureHeaders(params HttpHeaders?[] groups)
+    {
+        var headers = new List<HttpHeader>();
+        foreach (var group in groups)
+        {
+            if (group is null) continue;
+            foreach (var (name, values) in group)
+            {
+                if (headers.Count >= 64) return headers;
+                if (name.Equals("Host", StringComparison.OrdinalIgnoreCase)
+                    || name.Equals("Content-Length", StringComparison.OrdinalIgnoreCase)
+                    || name.Equals("Transfer-Encoding", StringComparison.OrdinalIgnoreCase)
+                    || name.Equals("Connection", StringComparison.OrdinalIgnoreCase)
+                    || name.Equals("Keep-Alive", StringComparison.OrdinalIgnoreCase)
+                    || name.Equals("Upgrade", StringComparison.OrdinalIgnoreCase)
+                    || name.Equals("Proxy-Connection", StringComparison.OrdinalIgnoreCase)
+                    || name.Equals("Expect", StringComparison.OrdinalIgnoreCase)
+                    || name.Equals("TE", StringComparison.OrdinalIgnoreCase)
+                    || name.Equals("Trailer", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                var separator = name.Equals("Cookie", StringComparison.OrdinalIgnoreCase) ? "; " : ", ";
+                var value = string.Join(separator, values);
+                if (value.Length > 8192) value = value[..8192];
+                headers.Add(new HttpHeader(name, value));
+            }
+        }
+        return headers;
     }
 
     private async Task TunnelWsConnectionAsync(WsConnection wsConnection)
@@ -589,6 +664,18 @@ public class HttpTunnelClient : ITunnelClient, IAsyncDisposable
                 {
                     await Task.Delay(100, cancellationToken);
                     continue;
+                }
+                if ((int)response.StatusCode == 400 && !string.IsNullOrEmpty(tunnel.Subdomain))
+                {
+                    HttpTunnelResponse? problem = null;
+                    try { problem = await response.Content.ReadFromJsonAsync(TunneliteJsonContext.Default.HttpTunnelResponse, cancellationToken); }
+                    catch (System.Text.Json.JsonException) { }
+                    // The saved name is held by someone else. Ask the relay for a free one, once.
+                    if (problem?.Code == "subdomain_taken")
+                    {
+                        tunnel.Subdomain = null;
+                        continue;
+                    }
                 }
                 if ((int)response.StatusCode is >= 400 and < 500)
                     throw new InvalidOperationException($"Tunnel registration was refused ({(int)response.StatusCode}).");

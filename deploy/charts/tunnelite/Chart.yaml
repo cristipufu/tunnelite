@@ -1,0 +1,18 @@
+apiVersion: v2
+name: tunnelite-helm
+description: Single-node Tunnelite relay with Caddy and a Cloudflare wildcard certificate.
+type: application
+version: 0.0.0
+appVersion: "0.0.0"
+kubeVersion: ">=1.25.0-0"
+home: https://tunnelite.com
+sources:
+  - https://github.com/cristipufu/tunnelite
+maintainers:
+  - name: cristipufu
+annotations:
+  artifacthub.io/license: MIT
+  org.opencontainers.image.source: https://github.com/cristipufu/tunnelite
+  org.opencontainers.image.licenses: MIT
+  org.opencontainers.image.title: tunnelite-helm
+  org.opencontainers.image.description: Single-node Tunnelite relay with Caddy and a Cloudflare wildcard certificate.

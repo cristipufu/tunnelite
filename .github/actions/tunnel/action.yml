@@ -1,0 +1,112 @@
+name: Tunnel
+description: Open a public Tunnelite tunnel and publish its URL. Does not enable pairing or acp.
+inputs:
+  port:
+    description: Local TCP port to publish, for example 3000.
+    required: true
+  name:
+    description: Optional saved public tunnel name (--name). Omit on ephemeral CI runners.
+    required: false
+    default: ''
+  version:
+    description: Release version to download, without a leading v. Pin this. "latest" tracks the newest release.
+    required: true
+  public-url:
+    description: Relay base URL.
+    required: false
+    default: https://tunnelite.com
+outputs:
+  url:
+    description: Public URL of the tunnel.
+    value: ${{ steps.tunnel.outputs.url }}
+runs:
+  using: composite
+  steps:
+    - id: tunnel
+      shell: bash
+      env:
+        TUNNEL_PORT: ${{ inputs.port }}
+        TUNNEL_NAME: ${{ inputs.name }}
+        TUNNEL_VERSION: ${{ inputs.version }}
+        TUNNEL_PUBLIC_URL: ${{ inputs.public-url }}
+      run: |
+        set -euo pipefail
+        # Asset names match scripts/install.sh and .github/workflows/release.yml.
+        version="${TUNNEL_VERSION#v}"
+        case "$(uname -s)" in
+          Linux) platform=linux ;;
+          Darwin) platform=osx ;;
+          MINGW*|MSYS*|CYGWIN*) platform=win ;;
+          *) echo "Unsupported runner OS: $(uname -s)" >&2; exit 1 ;;
+        esac
+        case "$(uname -m)" in
+          x86_64|amd64) arch=x64 ;;
+          arm64|aarch64) arch=arm64 ;;
+          *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+        esac
+        if [ "$platform" = "win" ]; then
+          rid="win-x64"
+          asset="tunnelite-${rid}.zip"
+        else
+          rid="${platform}-${arch}"
+          asset="tunnelite-${rid}.tar.gz"
+        fi
+        if [ "$version" = "latest" ]; then
+          base="https://github.com/cristipufu/tunnelite/releases/latest/download"
+        else
+          base="https://github.com/cristipufu/tunnelite/releases/download/v${version}"
+        fi
+        work="${RUNNER_TEMP}/tunnelite-bin"
+        mkdir -p "$work"
+        curl -fsSL "${base}/${asset}" -o "${work}/${asset}"
+        curl -fsSL "${base}/SHA256SUMS" -o "${work}/SHA256SUMS"
+        expected=$(awk -v file="$asset" '$2 == file || $2 == "*" file { print $1; exit }' "${work}/SHA256SUMS")
+        if [ -z "$expected" ]; then
+          echo "SHA256SUMS has no entry for ${asset}." >&2
+          exit 1
+        fi
+        if command -v sha256sum >/dev/null 2>&1; then
+          actual=$(sha256sum "${work}/${asset}" | awk '{ print $1 }')
+        else
+          actual=$(shasum -a 256 "${work}/${asset}" | awk '{ print $1 }')
+        fi
+        if [ "$expected" != "$actual" ]; then
+          echo "Checksum mismatch for ${asset}." >&2
+          exit 1
+        fi
+        if [ "$platform" = "win" ]; then
+          unzip -q -o "${work}/${asset}" -d "$work"
+          bin="${work}/tunnelite-${rid}/tunnelite.exe"
+        else
+          tar -xzf "${work}/${asset}" -C "$work"
+          bin="${work}/tunnelite-${rid}/tunnelite"
+          chmod +x "$bin"
+        fi
+        log="${RUNNER_TEMP}/tunnelite.jsonl"
+        err="${RUNNER_TEMP}/tunnelite.err"
+        : > "$log"
+        args=("http://127.0.0.1:${TUNNEL_PORT}" --json --publicUrl "$TUNNEL_PUBLIC_URL")
+        if [ -n "$TUNNEL_NAME" ]; then
+          args+=(--name "$TUNNEL_NAME")
+        fi
+        if command -v setsid >/dev/null 2>&1; then
+          setsid "$bin" "${args[@]}" >"$log" 2>"$err" </dev/null &
+        else
+          nohup "$bin" "${args[@]}" >"$log" 2>"$err" </dev/null &
+        fi
+        echo $! > "${RUNNER_TEMP}/tunnelite.pid"
+        url=""
+        for _ in $(seq 1 75); do
+          if [ -s "$log" ]; then
+            url=$(head -n 1 "$log" | sed -n 's/.*"url":"\([^"]*\)".*/\1/p')
+            if [ -n "$url" ]; then break; fi
+          fi
+          sleep 0.2
+        done
+        if [ -z "$url" ]; then
+          echo "Tunnelite did not report a URL." >&2
+          cat "$err" >&2 || true
+          exit 1
+        fi
+        echo "url=${url}" >> "$GITHUB_OUTPUT"
+        echo "Tunnel ${url}"

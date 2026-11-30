@@ -10,4 +10,6 @@ public class HttpTunnelResponse
     public string Subdomain { get; set; }
     public string Error { get; set; }
     public string Message { get; set; }
+    /// <summary>Set on a refused registration. <c>subdomain_taken</c> means another client holds the name.</summary>
+    public string Code { get; set; }
 }

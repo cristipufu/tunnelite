@@ -4,8 +4,15 @@ Run the same commands as before:
 
 ```sh
 tunnelite http://localhost:3000
+tunnelite http://localhost:3000 --name stripe
 tunnelite serve http://localhost:3000 --name my-website
 ```
+
+## Saved public address
+
+`--name stripe` on a public tunnel stores a desktop identity secret in your application-data directory. Every launch with that name and the same relay restores the same protected `p-...` subdomain. Because ownership is verified cryptographically from your local secret, another client cannot claim that address while your process is offline.
+
+Omit `--name` for a new random address on every launch. `--identity-file` selects the profile file explicitly. TCP tunnels do not save an address.
 
 ## Live terminal view
 
@@ -24,7 +31,8 @@ Refreshes are capped at five per second; idle updates happen once per second. Tr
 | Key | Action |
 | --- | --- |
 | `q` | Close the tunnel and quit. Ctrl+C also stops the CLI. |
-| `c` | Reset request/proxy-error totals, the latest request, and recent errors. |
+| `c` | Reset request/proxy-error totals, the latest request, and recent errors. The inspector log stays, so replay still works. |
+| `i` | Show or hide the local request inspector address. In plain-text mode, print that address again. |
 | `p` | In paired mode, replace the pairing code and display a new QR. |
 | `d` | In paired mode, open or close the device list. |
 | `r` | Open device selection for revocation. |
@@ -42,14 +50,22 @@ Pairing codes expire after five minutes. An expired code is hidden; press `p` fo
 
 ## Plain text and diagnostics
 
-Redirecting output, using a terminal without ANSI support, or passing `--log <level>` selects plain-text output. URLs are written as complete lines without formatter wrapping. Redirected output omits the QR graphic.
+Redirecting output, using a terminal without ANSI support, passing `--log <level>`, or passing `--json` selects plain-text output. URLs are written as complete lines without formatter wrapping. Redirected output omits the QR graphic.
 
 Normal request activity is batched into a text summary at most once per second, plus a final summary on exit. A burst of asset requests does not produce a line per asset. Recent errors are printed separately. Explicit `--log` also enables the selected level of SDK diagnostic logging.
 
-Redirected stdin accepts commands one per line: `pair`, `devices`, `revoke <device-id>`, `clear`, and `q`.
+Redirected stdin accepts commands one per line: `pair`, `devices`, `revoke <device-id>`, `clear`, `inspector`, `replay <id>`, and `q`.
+
+## Local request inspector
+
+An HTTP tunnel serves a page on `127.0.0.1` with a random path. The page lists recent requests: time, method, path, status, and a short prefix of each body. Request bodies stay on this computer. Replay sends the captured request to the local app again. Plain-text mode prints `Inspector:` once at startup. Press `i` in the dashboard to show the address.
+
+## JSON events
+
+`--json` writes one JSON object per line to stdout and keeps the process running. The first line uses `"event":"ready"` and includes `url`, `subdomain`, `name`, and `inspector`. The same address after a reconnect uses `reconnected`. A replacement address uses `updated`. Human messages, including the inspector line, go to stderr. A terminal without `--json` keeps the dashboard.
 
 ## Validation
 
-The CLI process tests exercise HTTP, WebSockets, SSE, request bursts, profile restoration, and revocation against both managed and NativeAOT builds. The gated SSE fixture cannot finish its response until the test receives the first event, so buffering the entire stream cannot pass.
+The CLI process tests exercise HTTP, WebSockets, SSE, request bursts, the local request inspector, `--json`, profile restoration, and revocation against both managed and NativeAOT builds. The gated SSE fixture cannot finish its response until the test receives the first event, so buffering the entire stream cannot pass.
 
 Rendering tests cover QR fit, expiry, full pairing links, device selection changes, and literal text handling. Concurrent activity tests cover counts and bounded errors. CI runs these on Windows, Linux, and macOS, plus native CLI process tests on all release architectures.

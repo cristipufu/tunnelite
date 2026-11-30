@@ -9,7 +9,8 @@ public static class Extensions
 {
     public static void AddHttpTunneling(this WebApplicationBuilder builder)
     {
-        builder.Services.AddSingleton<HttpTunnelStore>();
+        var domain = builder.Configuration["TUNNELITE_DOMAIN"]?.Trim().TrimEnd('.');
+        builder.Services.AddSingleton(new HttpTunnelStore { PublicDomain = string.IsNullOrEmpty(domain) ? null : domain });
         builder.Services.AddSingleton<HttpRequestsQueue>();
         builder.Services.AddSingleton<SseRequestsQueue>();
         builder.Services.AddSingleton<WsRequestsQueue>();

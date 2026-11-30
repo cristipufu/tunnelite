@@ -7,7 +7,8 @@ namespace Tunnelite.Client;
 internal enum DevicePanel { Closed, List, Revoke }
 internal sealed record CliView(string Status, string? PublicUrl = null, TerminalQr? Qr = null,
     string Notice = "", DevicePanel Panel = DevicePanel.Closed, int SelectedDevice = 0,
-    IReadOnlyList<PairedDevice>? Devices = null, DateTimeOffset? QrExpires = null, string? PairingUrl = null)
+    IReadOnlyList<PairedDevice>? Devices = null, DateTimeOffset? QrExpires = null, string? PairingUrl = null,
+    string? InspectorUrl = null, bool ShowInspector = false)
 {
     internal CliView WithDevices(IReadOnlyList<PairedDevice> devices)
     {
@@ -204,6 +205,7 @@ internal sealed class CliDisplay(IAnsiConsole console, string localUrl, bool pai
     {
         DevicePanel.Revoke => "Up/Down Select  Enter Revoke  Esc Cancel  q Quit",
         DevicePanel.List => "Up/Down Scroll  Esc Back  r Revoke  q Quit",
-        _ => paired ? "q Quit  p New QR  d Devices  r Revoke  c Clear activity" : "q Quit  c Clear activity",
+        _ => paired ? "q Quit  p New QR  d Devices  r Revoke  c Clear activity  i Inspector"
+            : "q Quit  c Clear activity  i Inspector",
     };
 }

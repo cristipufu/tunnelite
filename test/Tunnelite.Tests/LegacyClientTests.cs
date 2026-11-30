@@ -153,6 +153,34 @@ public class LegacyClientTests(BareTunnelHost host) : IClassFixture<BareTunnelHo
         }
     }
 
+    [Fact]
+    public async Task An_old_client_is_still_refused_when_another_client_holds_the_subdomain()
+    {
+        using var http = new HttpClient { Timeout = TestData.Timeout };
+        var owner = Guid.NewGuid();
+        await using var ownerConnection = new HubConnectionBuilder()
+            .WithUrl($"{host.PublicUrl}/wsshttptunnel?clientId={owner}").Build();
+        await ownerConnection.StartAsync();
+        using var created = await http.PostAsJsonAsync($"{host.PublicUrl}/tunnelite/tunnel", new
+        {
+            clientId = owner, localUrl = host.App.Url, subdomain = "legacy-held",
+        });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+
+        var other = Guid.NewGuid();
+        await using var otherConnection = new HubConnectionBuilder()
+            .WithUrl($"{host.PublicUrl}/wsshttptunnel?clientId={other}").Build();
+        await otherConnection.StartAsync();
+        using var refused = await http.PostAsJsonAsync($"{host.PublicUrl}/tunnelite/tunnel", new
+        {
+            clientId = other, localUrl = host.App.Url, subdomain = "legacy-held",
+        });
+
+        // Installed clients treat every 4xx as a failed registration and do not read this body.
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        Assert.Contains("subdomain_taken", await refused.Content.ReadAsStringAsync());
+    }
+
     // Match the installed legacy SDK's metadata exactly, without the newer header or subprotocol fields.
     public sealed class LegacyWsConnection
     {

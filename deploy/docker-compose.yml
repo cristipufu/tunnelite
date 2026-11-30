@@ -1,0 +1,38 @@
+# Wildcard DNS for $TUNNELITE_DOMAIN must already point at this machine.
+# TUNNELITE_DNS_TOKEN is a Cloudflare API token. The Caddy image uses that provider.
+services:
+  tunnelite:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      TUNNELITE_DOMAIN: ${TUNNELITE_DOMAIN:?Set TUNNELITE_DOMAIN}
+    expose:
+      - "8080"
+    restart: unless-stopped
+
+  caddy:
+    build:
+      context: ..
+      dockerfile: deploy/Caddy.Dockerfile
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      TUNNELITE_DOMAIN: ${TUNNELITE_DOMAIN:?Set TUNNELITE_DOMAIN}
+      CLOUDFLARE_API_TOKEN: ${TUNNELITE_DNS_TOKEN:?Set TUNNELITE_DNS_TOKEN}
+      CADDY_EMAIL: ${CADDY_EMAIL:?Set CADDY_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - tunnelite
+    restart: unless-stopped
+
+volumes:
+  caddy-data:
+  caddy-config:

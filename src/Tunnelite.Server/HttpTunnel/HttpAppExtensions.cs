@@ -108,10 +108,11 @@ public static class HttpAppExtensions
                 }
 
                 // Don't hijack existing subdomain from another client.
+                // 400 keeps older clients failing the registration; the code tells a current client to ask for a new name.
                 if (tunnelStore.Tunnels.TryGetValue(payload.Subdomain, out var tunnel) && tunnel.ClientId != payload.ClientId)
                 {
                     context.Response.StatusCode = StatusCodes.Status400BadRequest;
-                    await context.Response.WriteAsync("Missing or invalid 'Subdomain' property.");
+                    await context.Response.WriteAsJsonAsync(new { code = "subdomain_taken" });
                     return;
                 }
             }
@@ -328,7 +329,6 @@ public static class HttpAppExtensions
         try
         {
             var host = context.Request.Host.Host;
-            var subdomain = host.Split('.')[0];
 
             if (host.Length > 4 && host.StartsWith("www.", StringComparison.OrdinalIgnoreCase))
             {
@@ -342,9 +342,21 @@ public static class HttpAppExtensions
                 return;
             }
 
-            if (subdomain.Equals("tunnelite", StringComparison.OrdinalIgnoreCase))
+            if (tunnelStore.IsApexHost(host))
             {
+                if (path.Equals("health", StringComparison.OrdinalIgnoreCase))
+                {
+                    await WriteHealthAsync(context, tunnelStore);
+                    return;
+                }
+
                 await LandingSiteAsync(app, context, path);
+                return;
+            }
+
+            if (path.Equals("health", StringComparison.OrdinalIgnoreCase) && System.Net.IPAddress.TryParse(host, out _))
+            {
+                await WriteHealthAsync(context, tunnelStore);
                 return;
             }
 
@@ -406,7 +418,20 @@ public static class HttpAppExtensions
         ["og-image.png"] = "image/png",
         ["apple-touch-icon.png"] = "image/png",
         ["favicon.ico"] = "image/x-icon",
+        ["install.sh"] = "text/plain; charset=utf-8",
+        ["site.css"] = "text/css; charset=utf-8",
+        ["github-webhooks"] = "text/html; charset=utf-8",
+        ["stripe-webhooks"] = "text/html; charset=utf-8",
+        ["phone"] = "text/html; charset=utf-8",
+        ["self-host"] = "text/html; charset=utf-8",
     };
+
+    static async Task WriteHealthAsync(HttpContext context, HttpTunnelStore tunnelStore)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        var version = typeof(HttpTunnelStore).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
+        await context.Response.WriteAsJsonAsync(new { version, tunnels = tunnelStore.ActiveTunnels }, context.RequestAborted);
+    }
 
     static async Task LandingSiteAsync(WebApplication app, HttpContext context, string path)
     {
@@ -432,7 +457,10 @@ public static class HttpAppExtensions
 
         if (LandingSiteFiles.TryGetValue(path, out var contentType))
         {
-            var sitePath = Path.Combine(app.Environment.WebRootPath, path.ToLowerInvariant());
+            var diskName = path.ToLowerInvariant();
+            if (contentType.StartsWith("text/html", StringComparison.OrdinalIgnoreCase) && !diskName.Contains('.'))
+                diskName += ".html";
+            var sitePath = Path.Combine(app.Environment.WebRootPath, diskName);
             context.Response.ContentType = contentType;
             context.Response.Headers.CacheControl = "public, max-age=3600";
             await context.Response.SendFileAsync(sitePath);

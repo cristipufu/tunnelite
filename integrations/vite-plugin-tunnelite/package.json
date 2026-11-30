@@ -1,0 +1,30 @@
+{
+  "name": "@tunnelite/vite-plugin",
+  "version": "0.0.0",
+  "description": "Start a Tunnelite tunnel for the Vite dev server and print its public URL.",
+  "type": "module",
+  "main": "./index.js",
+  "exports": "./index.js",
+  "files": ["index.js", "README.md"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cristipufu/tunnelite.git",
+    "directory": "integrations/vite-plugin-tunnelite"
+  },
+  "homepage": "https://tunnelite.com",
+  "bugs": "https://github.com/cristipufu/tunnelite/issues",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["vite", "vite-plugin", "tunnelite"],
+  "peerDependencies": {
+    "vite": ">=5"
+  },
+  "peerDependenciesMeta": {
+    "vite": { "optional": true }
+  }
+}

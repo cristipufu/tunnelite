@@ -1,5 +1,6 @@
 using Spectre.Console;
 using Tunnelite.Client;
+using Tunnelite.Sdk;
 
 namespace Tunnelite.Tests;
 
@@ -25,6 +26,50 @@ public class CliActivityTests
         activity.Clear();
         Assert.Equal(0, activity.Snapshot().Requests);
         Assert.Empty(activity.Snapshot().Errors);
+    }
+
+    [Fact]
+    public void The_request_log_keeps_the_newest_hundred_exchanges()
+    {
+        var log = new RequestLog();
+        for (var index = 0; index < 150; index++)
+            log.Add(new HttpExchange { Method = "GET", Path = "/n/" + index });
+
+        var snapshot = log.Snapshot();
+        Assert.Equal(RequestLog.Limit, snapshot.Length);
+        Assert.Equal(51, snapshot[0].Id);
+        Assert.Equal(150, snapshot[^1].Id);
+        Assert.Equal("/n/149", snapshot[^1].Exchange.Path);
+        Assert.Equal("/n/50", snapshot[0].Exchange.Path);
+    }
+
+    [Fact]
+    public void Inspector_html_strips_control_characters_and_escapes_markup()
+    {
+        var html = RequestInspector.Render("tok_en", [
+            new LoggedRequest
+            {
+                Id = 7,
+                At = new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero),
+                Exchange = new HttpExchange
+                {
+                    Method = "POST\u001b[2J",
+                    Path = "not-a-url <script>\u202e",
+                    Status = 201,
+                    RequestBody = "<b>hi</b>"u8.ToArray(),
+                },
+            },
+        ], "note <ok>");
+
+        Assert.Contains("<title>Request inspector</title>", html);
+        Assert.DoesNotContain("\u001b", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("\u202e", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<script>", html, StringComparison.Ordinal);
+        Assert.Contains("POST[2J", html, StringComparison.Ordinal);
+        Assert.Contains("&lt;script&gt;", html, StringComparison.Ordinal);
+        Assert.Contains("&lt;b&gt;hi&lt;/b&gt;", html, StringComparison.Ordinal);
+        Assert.Contains("action=\"/tok_en/replay/7\"", html, StringComparison.Ordinal);
+        Assert.Contains("note &lt;ok&gt;", html, StringComparison.Ordinal);
     }
 
     [Fact]

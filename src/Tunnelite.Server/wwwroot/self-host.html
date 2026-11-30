@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Self-host Tunnelite</title>
+    <meta name="description" content="Run the Tunnelite relay from the GitHub registry or with Docker Compose. Wildcard DNS is required.">
+    <link rel="canonical" href="https://tunnelite.com/self-host">
+    <meta name="theme-color" content="#f8fafc">
+    <meta name="color-scheme" content="light">
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233b82f6'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M20 17H50L47.3 26H38.6L32 48H22L28.6 26H17.3Z' fill='%23fff' stroke='%23fff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <nav class="container nav" aria-label="Main navigation">
+            <a href="/" class="logo" aria-label="Tunnelite home">
+                <svg class="logo-mark" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <defs><linearGradient id="lg-nav" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+                    <rect width="64" height="64" rx="14" fill="url(#lg-nav)"/>
+                    <path d="M20 17H50L47.3 26H38.6L32 48H22L28.6 26H17.3Z" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
+                </svg>
+                <span>Tunnelite</span>
+            </a>
+            <div class="nav-links">
+                <a href="/#features">Features</a>
+                <a href="/#installation">Installation</a>
+                <a href="/#usage">Usage</a>
+                <a href="/#self-hosting">Self-Hosting</a>
+                <a href="https://webhooks.tunnelite.com" target="_blank" rel="noopener">Webhook Tester</a>
+            </div>
+            <a class="btn btn-ghost btn-sm" href="https://github.com/cristipufu/tunnelite" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                <span>GitHub</span>
+            </a>
+        </nav>
+    </header>
+
+    <main id="main">
+        <section class="hero">
+            <div class="container">
+                <h1>Self-host the relay</h1>
+                <p class="lead">You still need wildcard DNS. Point <code class="inline">*.your.domain</code> and the apex name at the machine that runs Compose. The certificate is issued for those names. Traffic to the relay is TLS, and the relay you run can read it.</p>
+            </div>
+        </section>
+        <section class="section" aria-labelledby="registry-title">
+            <div class="container">
+                <div class="section-head">
+                    <h2 id="registry-title">GitHub registry</h2>
+                    <p>A release tag publishes <code class="inline">ghcr.io/cristipufu/tunnelite</code>, <code class="inline">ghcr.io/cristipufu/tunnelite-caddy</code>, and the Helm chart <code class="inline">oci://ghcr.io/cristipufu/tunnelite-helm</code>. Use the tag without the leading <code class="inline">v</code>.</p>
+                </div>
+                <div class="narrow install-list">
+                    <div class="code-block">
+                        <div class="code-head">
+                            <h3 class="code-label">Helm</h3>
+                            <button type="button" class="copy-btn" data-copy="kubectl create secret generic tunnelite-dns --from-literal=CLOUDFLARE_API_TOKEN=&quot;$TOKEN&quot;&#10;helm install tunnelite oci://ghcr.io/cristipufu/tunnelite-helm --version 1.2.3 --set domain=tunnel.example.com --set email=you@example.com --set cloudflare.existingSecret=tunnelite-dns" aria-label="Copy Helm install">
+                                <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                <svg class="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span class="copy-text">Copy</span>
+                            </button>
+                        </div>
+                        <pre><code><span class="prompt">$</span> kubectl create secret generic tunnelite-dns --from-literal=CLOUDFLARE_API_TOKEN="$TOKEN"
+<span class="prompt">$</span> helm install tunnelite oci://ghcr.io/cristipufu/tunnelite-helm --version 1.2.3 \
+  --set domain=tunnel.example.com \
+  --set email=you@example.com \
+  --set cloudflare.existingSecret=tunnelite-dns</code></pre>
+                    </div>
+                    <p class="note">The chart runs one pod. Caddy is in that pod and dials the relay on localhost, so the relay port is not a Service. Point wildcard DNS at the load balancer. Replace <code class="inline">1.2.3</code> with the release you want.</p>
+                </div>
+            </div>
+        </section>
+        <section class="section" aria-labelledby="compose-title">
+            <div class="container">
+                <div class="section-head">
+                    <h2 id="compose-title">Compose</h2>
+                    <p>Copy <code class="inline">deploy/.env.example</code> to <code class="inline">deploy/.env</code>. Set <code class="inline">TUNNELITE_DOMAIN</code>, <code class="inline">CADDY_EMAIL</code>, and <code class="inline">TUNNELITE_DNS_TOKEN</code>. The included Caddy build uses Cloudflare's DNS API for the wildcard certificate. Swap the DNS module in <code class="inline">deploy/Caddy.Dockerfile</code> for another provider.</p>
+                </div>
+                <div class="narrow">
+                    <div class="code-block">
+                        <div class="code-head">
+                            <h3 class="code-label">Compose</h3>
+                            <button type="button" class="copy-btn" data-copy="docker compose --env-file deploy/.env -f deploy/docker-compose.yml up --build" aria-label="Copy Compose command">
+                                <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                <svg class="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span class="copy-text">Copy</span>
+                            </button>
+                        </div>
+                        <pre><code><span class="prompt">$</span> docker compose --env-file deploy/.env -f deploy/docker-compose.yml up --build</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="section" aria-labelledby="cli-title">
+            <div class="container">
+                <div class="section-head">
+                    <h2 id="cli-title">Point the CLI at it</h2>
+                </div>
+                <div class="narrow">
+                    <div class="code-block">
+                        <div class="code-head">
+                            <h3 class="code-label">CLI</h3>
+                            <button type="button" class="copy-btn" data-copy="tunnelite http://localhost:3000 --publicUrl https://tunnel.example.com" aria-label="Copy public URL command">
+                                <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                <svg class="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span class="copy-text">Copy</span>
+                            </button>
+                        </div>
+                        <pre><code><span class="prompt">$</span> tunnelite http://localhost:3000 --publicUrl https://tunnel.example.com</code></pre>
+                    </div>
+                    <p class="note">Replace <code class="inline">tunnel.example.com</code> with <code class="inline">TUNNELITE_DOMAIN</code>. TCP tunnels are available only on a server you host. The hosted service at tunnelite.com does not open public TCP ports.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <a href="/" class="logo" aria-label="Tunnelite home">
+                    <svg class="logo-mark" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <defs><linearGradient id="lg-footer" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+                        <rect width="64" height="64" rx="14" fill="url(#lg-footer)"/>
+                        <path d="M20 17H50L47.3 26H38.6L32 48H22L28.6 26H17.3Z" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Tunnelite</span>
+                </a>
+                <p>&copy; 2026 Tunnelite. All rights reserved.</p>
+                <p>Tunnelite is open-source software. <a href="https://github.com/cristipufu/tunnelite" target="_blank" rel="noopener noreferrer">View the source on GitHub</a></p>
+            </div>
+            <nav class="footer-links" aria-label="Footer">
+                <a href="https://github.com/cristipufu/tunnelite" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    GitHub
+                </a>
+                <a href="https://www.nuget.org/packages/Tunnelite" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6.5" cy="6.5" r="3"/><rect x="12" y="3" width="9" height="9" rx="2"/><rect x="3" y="12" width="9" height="9" rx="2"/><rect x="12" y="12" width="9" height="9" rx="2"/></svg>
+                    NuGet
+                </a>
+                <a href="https://webhooks.tunnelite.com" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"/><path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06"/><path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"/></svg>
+                    Webhook Tester
+                </a>
+                <a href="/phone">Phone</a>
+                <a href="/github-webhooks">GitHub webhooks</a>
+                <a href="/stripe-webhooks">Stripe webhooks</a>
+                <a href="/self-host">Self-host</a>
+                <a href="/llms.txt">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+                    llms.txt
+                </a>
+            </nav>
+        </div>
+    </footer>
+
+    <div id="copyNotification" class="toast" role="status" aria-live="polite">Copied to clipboard!</div>
+
+    <script>
+        (function () {
+            var toast = document.getElementById('copyNotification');
+            var toastTimer;
+
+            function showNotification() {
+                toast.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2000);
+            }
+
+            function fallbackCopy(text) {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); } catch (err) { console.error('Could not copy text: ', err); }
+                document.body.removeChild(ta);
+            }
+
+            document.addEventListener('click', function (e) {
+                var btn = e.target.closest('[data-copy]');
+                if (!btn) return;
+                var text = btn.getAttribute('data-copy');
+                var label = btn.querySelector('.copy-text');
+
+                function done() {
+                    btn.classList.add('copied');
+                    if (label) label.textContent = 'Copied';
+                    showNotification();
+                    setTimeout(function () {
+                        btn.classList.remove('copied');
+                        if (label) label.textContent = 'Copy';
+                    }, 2000);
+                }
+
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+                } else {
+                    fallbackCopy(text);
+                    done();
+                }
+            });
+        })();
+    </script>
+
+</body>
+</html>

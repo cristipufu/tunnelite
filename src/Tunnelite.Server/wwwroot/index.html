@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tunnelite – Secure Local Tunneling | Open-Source ngrok Alternative</title>
-    <meta name="description" content="Tunnelite is an open-source, secure tunneling solution for exposing local web applications to the internet. A powerful ngrok alternative for developers.">
-    <meta name="keywords" content="Tunnelite, local tunneling, ngrok alternative, webhook testing, secure tunneling, .NET tool, open-source, self-hosted">
+    <title>Tunnelite – Your localhost. One link away.</title>
+    <meta name="description" content="Run one command, scan the QR code, and open localhost on your phone. An open-source ngrok alternative for webhooks and local development. No account.">
+    <meta name="keywords" content="Tunnelite, local tunneling, ngrok alternative, webhook testing, .NET tool, open-source, self-hosted">
     <meta name="author" content="Cristi Pufu">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <meta name="application-name" content="Tunnelite">
@@ -22,21 +22,21 @@
     <meta property="og:site_name" content="Tunnelite">
     <meta property="og:locale" content="en_US">
     <meta property="og:url" content="https://tunnelite.com/">
-    <meta property="og:title" content="Tunnelite – Secure Local Tunneling | Open-Source ngrok Alternative">
-    <meta property="og:description" content="Tunnelite is an open-source, secure tunneling solution for exposing local web applications to the internet. A powerful ngrok alternative for developers.">
+    <meta property="og:title" content="Tunnelite – Your localhost. One link away.">
+    <meta property="og:description" content="Run one command, scan the QR code, and open localhost on your phone. An open-source ngrok alternative for webhooks and local development. No account.">
     <meta property="og:image" content="https://tunnelite.com/og-image.png">
     <meta property="og:image:secure_url" content="https://tunnelite.com/og-image.png">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Tunnelite – secure tunneling to your local applications">
+    <meta property="og:image:alt" content="Tunnelite – your localhost, one link away">
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Tunnelite – Secure Local Tunneling | Open-Source ngrok Alternative">
-    <meta name="twitter:description" content="Tunnelite is an open-source, secure tunneling solution for exposing local web applications to the internet. A powerful ngrok alternative for developers.">
+    <meta name="twitter:title" content="Tunnelite – Your localhost. One link away.">
+    <meta name="twitter:description" content="Run one command, scan the QR code, and open localhost on your phone. An open-source ngrok alternative for webhooks and local development. No account.">
     <meta name="twitter:image" content="https://tunnelite.com/og-image.png">
-    <meta name="twitter:image:alt" content="Tunnelite – secure tunneling to your local applications">
+    <meta name="twitter:image:alt" content="Tunnelite – your localhost, one link away">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,7 +52,7 @@
           "@id": "https://tunnelite.com/#website",
           "url": "https://tunnelite.com/",
           "name": "Tunnelite",
-          "description": "Tunnelite is an open-source, secure tunneling solution for exposing local web applications to the internet. A powerful ngrok alternative for developers.",
+          "description": "Open-source tool that gives a local web application a public URL. Run one command and open it from a phone.",
           "inLanguage": "en",
           "publisher": { "@id": "https://tunnelite.com/#author" }
         },
@@ -60,7 +60,7 @@
           "@type": "WebPage",
           "@id": "https://tunnelite.com/#webpage",
           "url": "https://tunnelite.com/",
-          "name": "Tunnelite – Secure Local Tunneling | Open-Source ngrok Alternative",
+          "name": "Tunnelite – Your localhost. One link away.",
           "isPartOf": { "@id": "https://tunnelite.com/#website" },
           "about": { "@id": "https://tunnelite.com/#software" },
           "primaryImageOfPage": "https://tunnelite.com/og-image.png",
@@ -77,7 +77,7 @@
           "@id": "https://tunnelite.com/#software",
           "name": "Tunnelite",
           "url": "https://tunnelite.com/",
-          "description": "Open-source .NET tool that creates a secure tunnel between a public URL and an application running on your local machine, making your local app accessible from the internet.",
+          "description": "Open-source .NET tool that publishes one local application at a public URL. The relay terminates TLS. Pairing controls which browsers may connect.",
           "applicationCategory": "DeveloperApplication",
           "operatingSystem": "Windows, macOS, Linux",
           "softwareRequirements": "Homebrew, .NET 10 SDK, or a standalone binary",
@@ -92,7 +92,7 @@
             "Expose locally-hosted web applications to the internet",
             "Test and debug webhook integrations",
             "Share dev builds during hackathons",
-            "Secure access to services behind firewalls without exposing incoming ports",
+            "Reach a service behind a firewall without opening an inbound port",
             "Self-hosted server option"
           ],
           "sameAs": [
@@ -115,421 +115,7 @@
     }
     </script>
 
-    <style>
-        /* ==========================================================
-           Design tokens
-           Type scale: 12 / 13 / 14 / 15 / 16 / 17 / 18 px + fluid h1/h2
-           Spacing: multiples of 4px (8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96)
-           Radii: 16 (cards, terminal) / 12 (code, chips) / 10 (buttons) / 8 (small)
-           ========================================================== */
-        :root {
-            /* surfaces */
-            --bg: #f8fafc;
-            --surface: #ffffff;
-            --surface-2: #f1f5f9;
-            --border: rgba(15, 23, 42, .08);
-            --border-strong: rgba(15, 23, 42, .16);
-            /* text */
-            --text: #0f172a;
-            --muted: #475569;
-            /* accent (blue-600 / blue-700 / cyan-600) */
-            --accent: #2563eb;
-            --accent-hover: #1d4ed8;
-            --accent-soft: rgba(37, 99, 235, .08);
-            --accent-line: rgba(37, 99, 235, .25);
-            --teal: #0891b2;
-            /* success (emerald) */
-            --success: #059669;
-            --success-strong: #047857;
-            --success-soft: rgba(16, 185, 129, .1);
-            --success-line: rgba(16, 185, 129, .35);
-            /* command blocks: terminal + code (light) */
-            --code-bg: #ffffff;
-            --code-head: rgba(15, 23, 42, .03);
-            --code-edge: rgba(15, 23, 42, .16);
-            --code-line: rgba(15, 23, 42, .12);
-            --code-border: rgba(15, 23, 42, .08);
-            --code-text: #0f172a;
-            --code-muted: #475569;
-            --code-dim: #94a3b8;
-            --code-prompt: #2563eb;
-            --code-ok: #059669;
-            /* shadows */
-            --shadow-sm: 0 1px 2px rgba(15, 23, 42, .05);
-            --shadow-md: 0 10px 30px -14px rgba(15, 23, 42, .45);
-            --shadow-lg: 0 30px 70px -30px rgba(15, 23, 42, .55);
-            /* radii */
-            --radius-lg: 16px;
-            --radius-md: 12px;
-            --radius-btn: 10px;
-            --radius-sm: 8px;
-            /* type scale */
-            --fs-12: .75rem;
-            --fs-13: .8125rem;
-            --fs-14: .875rem;
-            --fs-15: .9375rem;
-            --fs-17: 1.0625rem;
-            --fs-18: 1.125rem;
-            --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-        }
-
-        *, *::before, *::after { box-sizing: border-box; }
-
-        html {
-            scroll-behavior: smooth;
-            scroll-padding-top: 80px;
-            -webkit-text-size-adjust: 100%;
-        }
-
-        body {
-            margin: 0;
-            font-family: var(--font);
-            font-size: 16px;
-            line-height: 1.6;
-            color: var(--text);
-            background: var(--bg);
-            -webkit-font-smoothing: antialiased;
-            text-rendering: optimizeLegibility;
-        }
-
-        a { color: var(--accent); text-decoration: none; }
-        a:hover { text-decoration: underline; }
-        p { margin: 0; }
-        svg { display: block; }
-        ::selection { background: rgba(37, 99, 235, .18); }
-        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-
-        .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-        .hero-copy, .hero-demo, .feature, .card, .code-block, .terminal, .install-list { min-width: 0; }
-
-        .skip-link {
-            position: absolute; left: -999px; top: 8px; z-index: 100;
-            background: var(--accent); color: #fff; padding: 8px 12px; border-radius: var(--radius-sm);
-        }
-        .skip-link:focus { left: 8px; }
-
-        /* ---------- Header ---------- */
-        .site-header {
-            position: sticky; top: 0; z-index: 50;
-            background: rgba(248, 250, 252, .8);
-            -webkit-backdrop-filter: saturate(160%) blur(14px);
-            backdrop-filter: saturate(160%) blur(14px);
-            border-bottom: 1px solid var(--border);
-        }
-        .nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 64px; }
-        .logo {
-            display: inline-flex; align-items: center; gap: 10px;
-            font-weight: 700; font-size: var(--fs-17); letter-spacing: -.02em; color: var(--text);
-        }
-        .logo:hover { text-decoration: none; }
-        .logo-mark {
-            width: 28px; height: 28px; border-radius: var(--radius-sm);
-            box-shadow: 0 0 0 1px rgba(15, 23, 42, .06), 0 6px 16px -6px rgba(37, 99, 235, .55);
-        }
-        .nav-links { display: flex; align-items: center; gap: 4px; }
-        .nav-links a {
-            color: var(--muted); font-size: var(--fs-14); font-weight: 500;
-            padding: 8px 12px; border-radius: var(--radius-sm);
-            transition: color .15s, background .15s;
-        }
-        .nav-links a:hover { color: var(--text); background: rgba(15, 23, 42, .05); text-decoration: none; }
-
-        /* ---------- Buttons ---------- */
-        .btn {
-            display: inline-flex; align-items: center; gap: 8px;
-            padding: 12px 20px; border-radius: var(--radius-btn);
-            font-weight: 600; font-size: var(--fs-15); line-height: 1; white-space: nowrap;
-            border: 1px solid transparent; cursor: pointer;
-            transition: transform .15s, box-shadow .15s, background .15s, border-color .15s;
-        }
-        .btn:hover { text-decoration: none; transform: translateY(-1px); }
-        .btn svg { width: 18px; height: 18px; flex: none; }
-        .btn-primary {
-            background: var(--accent); color: #fff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, .12), 0 10px 30px -10px rgba(37, 99, 235, .6);
-        }
-        .btn-primary:hover {
-            background: var(--accent-hover);
-            box-shadow: 0 1px 2px rgba(15, 23, 42, .12), 0 14px 34px -10px rgba(37, 99, 235, .7);
-        }
-        .btn-ghost { background: var(--surface); border-color: var(--border-strong); color: var(--text); box-shadow: var(--shadow-sm); }
-        .btn-ghost:hover { background: var(--surface-2); border-color: rgba(15, 23, 42, .28); }
-        .btn-sm { padding: 8px 14px; font-size: var(--fs-14); }
-        .btn-sm svg { width: 16px; height: 16px; }
-
-        /* ---------- Hero ---------- */
-        .hero { position: relative; overflow: hidden; padding: 96px 0; }
-        .hero::before {
-            content: ""; position: absolute; inset: 0; pointer-events: none;
-            background:
-                radial-gradient(800px 420px at 12% -10%, rgba(59, 130, 246, .16), transparent 60%),
-                radial-gradient(700px 400px at 95% 10%, rgba(34, 211, 238, .14), transparent 60%);
-        }
-        .hero::after {
-            content: ""; position: absolute; inset: 0; pointer-events: none;
-            background-image:
-                linear-gradient(rgba(15, 23, 42, .06) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(15, 23, 42, .06) 1px, transparent 1px);
-            background-size: 48px 48px;
-            -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 20%, transparent 75%);
-            mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 20%, transparent 75%);
-        }
-        .hero-grid {
-            position: relative;
-            display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 64px; align-items: center;
-        }
-        .badge {
-            display: inline-flex; align-items: center; gap: 8px;
-            padding: 6px 12px 6px 8px; border-radius: 999px;
-            border: 1px solid var(--success-line); background: var(--success-soft);
-            color: var(--success-strong); font-size: var(--fs-13); font-weight: 600; letter-spacing: .01em;
-        }
-        .badge .dot {
-            width: 8px; height: 8px; border-radius: 50%; background: #10b981;
-            box-shadow: 0 0 0 4px rgba(16, 185, 129, .18);
-        }
-        h1 {
-            margin: 20px 0 16px;
-            font-size: clamp(2.5rem, 5.2vw, 3.75rem); line-height: 1.06;
-            letter-spacing: -.035em; font-weight: 800;
-        }
-        .grad {
-            background: linear-gradient(92deg, var(--accent) 0%, var(--teal) 100%);
-            -webkit-background-clip: text; background-clip: text; color: transparent;
-        }
-        .lead { font-size: var(--fs-18); line-height: 1.55; color: var(--muted); max-width: 52ch; margin: 0 0 32px; }
-        .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 32px; }
-        .hero-install {
-            display: flex; align-items: center; gap: 12px; width: fit-content; max-width: 100%;
-            padding: 8px 8px 8px 16px; border-radius: var(--radius-md);
-            border: 1px solid var(--code-edge); background: var(--code-bg);
-            box-shadow: var(--shadow-md);
-            font-family: var(--mono); font-size: var(--fs-14);
-        }
-        .hero-install code { min-width: 0; white-space: nowrap; overflow-x: auto; color: var(--code-text); }
-
-        /* ---------- Terminal ---------- */
-        .terminal {
-            background: var(--code-bg); color: var(--code-text);
-            border: 1px solid var(--code-edge); border-radius: var(--radius-lg); overflow: hidden;
-            box-shadow: var(--shadow-lg), 0 20px 60px -20px rgba(37, 99, 235, .18);
-            font-family: var(--mono); font-size: var(--fs-13); line-height: 1.7;
-        }
-        .terminal-bar {
-            display: flex; align-items: center; gap: 8px;
-            padding: 12px 16px; border-bottom: 1px solid var(--code-border);
-            background: var(--code-head);
-        }
-        .terminal-bar em { margin: 0 auto; font-style: normal; color: var(--code-muted); font-size: var(--fs-12); }
-        /* macOS-style window dots, shared by the hero terminal and command blocks */
-        .dots { display: flex; align-items: center; gap: 8px; flex: none; }
-        .dots span { width: 12px; height: 12px; border-radius: 50%; }
-        .dots span:nth-child(1) { background: #ff5f57; }
-        .dots span:nth-child(2) { background: #febc2e; }
-        .dots span:nth-child(3) { background: #28c840; }
-        .terminal-body { padding: 20px; min-height: 300px; }
-        .line {
-            white-space: pre-wrap; word-break: break-all;
-            opacity: 0; transform: translateY(4px);
-            animation: rise .45s ease forwards;
-            animation-delay: calc(var(--i) * .5s + .3s);
-        }
-        @keyframes rise { to { opacity: 1; transform: none; } }
-        .prompt { color: var(--code-prompt); font-weight: 600; user-select: none; }
-        .ts { color: var(--code-muted); }
-        .ok { color: var(--code-ok); font-weight: 600; }
-        .dim { color: var(--code-dim); }
-        .tbl { margin: 12px 0 16px; border: 1px solid var(--code-line); border-radius: var(--radius-sm); max-width: 420px; white-space: normal; }
-        .tbl-head { text-align: center; color: var(--code-ok); font-weight: 600; padding: 4px 12px; border-bottom: 1px solid var(--code-line); }
-        .tbl-row { padding: 2px 12px; }
-        .tbl-row:first-of-type { padding-top: 6px; }
-        .tbl-row:last-child { padding-bottom: 6px; }
-        .cursor {
-            display: inline-block; width: 9px; height: 1.1em; background: var(--code-text);
-            vertical-align: text-bottom; animation: blink 1s steps(2) infinite;
-        }
-        @keyframes blink { 50% { opacity: 0; } }
-
-        /* ---------- Sections ---------- */
-        .section { padding: 80px 0; border-top: 1px solid var(--border); }
-        .section-head { max-width: 720px; margin-bottom: 40px; }
-        .section-head h2 {
-            margin: 0 0 12px;
-            font-size: clamp(1.75rem, 3vw, 2.25rem); line-height: 1.15;
-            letter-spacing: -.03em; font-weight: 700;
-        }
-        .section-head h2:last-child { margin-bottom: 0; }
-        .section-head p { color: var(--muted); font-size: var(--fs-17); line-height: 1.6; }
-        .section-head p + p { margin-top: 8px; }
-        .narrow { max-width: 760px; }
-
-        /* Features */
-        .features-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
-        .feature {
-            padding: 24px; border-radius: var(--radius-lg);
-            border: 1px solid var(--border);
-            background: var(--surface);
-            box-shadow: var(--shadow-sm);
-            transition: border-color .2s, transform .2s, box-shadow .2s;
-        }
-        .feature:hover {
-            border-color: rgba(37, 99, 235, .35); transform: translateY(-2px);
-            box-shadow: 0 20px 40px -24px rgba(37, 99, 235, .35);
-        }
-        .feature-icon {
-            width: 40px; height: 40px; border-radius: var(--radius-btn); margin-bottom: 16px;
-            display: grid; place-items: center;
-            background: var(--accent-soft); border: 1px solid rgba(37, 99, 235, .18); color: var(--accent);
-        }
-        .feature-icon svg { width: 20px; height: 20px; }
-        .feature h3 { margin: 0 0 8px; font-size: var(--fs-17); line-height: 1.35; font-weight: 600; letter-spacing: -.01em; }
-        .feature p { color: var(--muted); font-size: var(--fs-15); line-height: 1.6; }
-        .feature p + p { margin-top: 12px; font-size: var(--fs-14); }
-
-        /* Code blocks */
-        .code-block {
-            border: 1px solid var(--code-edge); border-radius: var(--radius-md); background: var(--code-bg); overflow: hidden;
-            box-shadow: var(--shadow-md);
-        }
-        .code-head {
-            display: flex; align-items: center; justify-content: space-between; gap: 12px;
-            padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--code-border);
-            background: var(--code-head);
-        }
-        .code-label { margin: 0; font-size: var(--fs-12); font-weight: 600; color: var(--code-muted); letter-spacing: .04em; text-transform: uppercase; }
-        .code-block pre {
-            margin: 0; padding: 16px 20px; overflow-x: auto;
-            font-family: var(--mono); font-size: var(--fs-14); line-height: 1.6; color: var(--code-text);
-        }
-        .code-block code { font-family: inherit; }
-        .copy-btn {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 6px 10px; border-radius: var(--radius-sm);
-            border: 1px solid var(--code-line); background: var(--code-bg);
-            color: var(--code-muted); font: inherit; font-size: var(--fs-13); font-weight: 600; line-height: 1.2; cursor: pointer;
-            transition: color .15s, background .15s, border-color .15s;
-        }
-        .copy-btn:hover { color: var(--code-text); border-color: rgba(15, 23, 42, .24); background: rgba(15, 23, 42, .04); }
-        .copy-btn svg { width: 15px; height: 15px; }
-        .copy-btn .ico-check { display: none; }
-        .copy-btn.copied { color: var(--success); border-color: var(--success-line); background: var(--success-soft); }
-        .copy-btn.copied .ico-copy { display: none; }
-        .copy-btn.copied .ico-check { display: block; }
-        .install-list { display: grid; gap: 16px; max-width: 760px; }
-        .install-standalone {
-            display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
-            max-width: 760px; margin-top: 16px; padding: 20px;
-        }
-        .install-standalone > div { min-width: 0; flex: 1 1 320px; }
-        .install-standalone h3 { margin: 0 0 4px; font-size: var(--fs-17); line-height: 1.35; font-weight: 600; letter-spacing: -.01em; }
-        .install-standalone p { color: var(--muted); font-size: var(--fs-15); line-height: 1.6; }
-        .install-standalone .btn { flex: none; max-width: 100%; white-space: normal; line-height: 1.4; }
-        .inline {
-            font-family: var(--mono); font-size: .9em; padding: 2px 6px; border-radius: 6px;
-            background: rgba(15, 23, 42, .06); border: 1px solid var(--border); color: var(--text);
-        }
-        .note { color: var(--muted); font-size: var(--fs-15); margin: 16px 0 0; }
-
-        /* Self-hosting */
-        .selfhost-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 20px; align-items: start; }
-        .card {
-            padding: 32px; border-radius: var(--radius-lg);
-            border: 1px solid var(--border);
-            background: var(--surface);
-            box-shadow: var(--shadow-sm);
-        }
-        .card p { margin: 0 0 16px; }
-        .card-title { font-weight: 600; }
-        .steps { list-style: none; margin: 0 0 24px; padding: 0; counter-reset: step; }
-        .steps li { position: relative; padding: 0 0 20px 44px; min-height: 28px; counter-increment: step; }
-        .steps li:last-child { padding-bottom: 0; }
-        .steps li::before {
-            content: counter(step);
-            position: absolute; left: 0; top: -1px; width: 28px; height: 28px; border-radius: 50%;
-            display: grid; place-items: center;
-            font-size: var(--fs-13); font-weight: 700; color: var(--accent-hover);
-            background: var(--accent-soft); border: 1px solid var(--accent-line);
-        }
-        .steps li:not(:last-child)::after {
-            content: ""; position: absolute; left: 13.5px; top: 29px; bottom: 2px; width: 1px;
-            background: var(--border-strong);
-        }
-        .requirements h3 { margin: 0 0 8px; font-size: var(--fs-17); line-height: 1.35; font-weight: 600; letter-spacing: -.01em; }
-        .checklist { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 12px; }
-        .checklist li { position: relative; padding-left: 32px; }
-        .checklist li::before {
-            content: ""; position: absolute; left: 0; top: 3px; width: 20px; height: 20px; border-radius: 6px;
-            background: var(--success-soft); border: 1px solid var(--success-line);
-        }
-        .checklist li::after {
-            content: ""; position: absolute; left: 7px; top: 6px; width: 5px; height: 9px;
-            border: solid var(--success); border-width: 0 2px 2px 0; transform: rotate(45deg);
-        }
-        .muted { color: var(--muted); font-size: var(--fs-14); line-height: 1.6; }
-        .card .muted:last-child { margin-bottom: 0; }
-
-        /* ---------- Footer ---------- */
-        .site-footer {
-            border-top: 1px solid var(--border); padding: 48px 0;
-            background: var(--surface-2);
-        }
-        .footer-grid { display: flex; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
-        .footer-brand .logo { margin-bottom: 12px; }
-        .footer-brand p { margin: 4px 0 0; color: var(--muted); font-size: var(--fs-14); line-height: 1.6; }
-        .footer-links { display: flex; gap: 8px 24px; flex-wrap: wrap; align-content: flex-start; }
-        .footer-links a {
-            display: inline-flex; align-items: center; gap: 8px;
-            color: var(--muted); font-size: var(--fs-14); font-weight: 500;
-            transition: color .15s;
-        }
-        .footer-links a:hover { color: var(--text); text-decoration: none; }
-        .footer-links svg { width: 16px; height: 16px; flex: none; }
-
-        /* ---------- Toast ---------- */
-        .toast {
-            position: fixed; left: 50%; bottom: 24px; z-index: 60;
-            transform: translate(-50%, 12px);
-            padding: 10px 16px; border-radius: var(--radius-btn);
-            background: var(--surface); border: 1px solid var(--success-line); color: var(--text);
-            font-size: var(--fs-14); font-weight: 500;
-            box-shadow: 0 10px 30px -10px rgba(15, 23, 42, .3);
-            opacity: 0; pointer-events: none;
-            transition: opacity .25s, transform .25s;
-        }
-        .toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-        /* ---------- Responsive ---------- */
-        @media (max-width: 1000px) {
-            .hero { padding: 64px 0; }
-            .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-            .terminal-body { min-height: 0; }
-            .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-        @media (max-width: 860px) {
-            .nav-links { display: none; }
-        }
-        @media (max-width: 760px) {
-            .selfhost-grid { grid-template-columns: minmax(0, 1fr); }
-        }
-        @media (max-width: 600px) {
-            .section { padding: 64px 0; }
-            .section-head { margin-bottom: 32px; }
-            .features-grid { grid-template-columns: minmax(0, 1fr); }
-            .card { padding: 24px; }
-            .hero-actions .btn { flex: 1; justify-content: center; }
-            .hero-install { width: 100%; }
-            .hero-install code { white-space: pre-wrap; word-break: break-all; }
-            .code-block pre { white-space: pre-wrap; word-break: break-all; }
-            .btn-sm span { display: none; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            html { scroll-behavior: auto; }
-            .line { animation: none; opacity: 1; transform: none; }
-            .cursor { animation: none; }
-            .btn:hover, .feature:hover { transform: none; }
-        }
-    </style>
+    <link rel="stylesheet" href="/site.css">
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -562,9 +148,15 @@
         <section class="hero" id="top">
             <div class="container hero-grid">
                 <div class="hero-copy">
-                    <span class="badge"><span class="dot" aria-hidden="true"></span>Open-source and free to use</span>
-                    <h1>Secure tunneling to your <span class="grad">local applications</span></h1>
-                    <p class="lead">Tunnelite is an open-source, secure tunneling solution for exposing local web applications to the internet. A powerful ngrok alternative for developers.</p>
+                    <div class="hero-kicker">
+                        <span class="badge"><span class="dot" aria-hidden="true"></span>Open-source and free to use</span>
+                        <a class="live-pill" id="live-pill" href="/health">
+                            <span class="live-dot" aria-hidden="true"></span>
+                            <span id="live-count" aria-live="polite">Checking live tunnels</span>
+                        </a>
+                    </div>
+                    <h1>Your localhost. <span class="grad">One link away.</span></h1>
+                    <p class="lead">Run one command, scan the QR code, and the phone opens the site. Nothing to install on the phone.</p>
                     <div class="hero-actions">
                         <a href="#installation" class="btn btn-primary">
                             Get Started
@@ -575,14 +167,32 @@
                             View on GitHub
                         </a>
                     </div>
-                    <div class="hero-install">
-                        <code><span class="prompt">$</span> brew install tunnelite</code>
-                        <button type="button" class="copy-btn" data-copy="brew install tunnelite" aria-label="Copy Homebrew install command">
-                            <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                            <svg class="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                        </button>
+                    <div class="hero-installs">
+                        <div class="hero-install">
+                            <span class="hero-install-name">curl</span>
+                            <code id="install"><span class="prompt">$</span> curl -fsSL https://tunnelite.com/install.sh | sh</code>
+                            <button type="button" class="copy-btn" data-copy="curl -fsSL https://tunnelite.com/install.sh | sh" aria-label="Copy curl install command">
+                                <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                <svg class="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                            </button>
+                        </div>
+                        <div class="hero-install">
+                            <span class="hero-install-name">homebrew</span>
+                            <code><span class="prompt">$</span> brew install tunnelite</code>
+                            <button type="button" class="copy-btn" data-copy="brew install tunnelite" aria-label="Copy Homebrew install command">
+                                <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                <svg class="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                            </button>
+                        </div>
+                        <div class="hero-install">
+                            <span class="hero-install-name">npx</span>
+                            <code><span class="prompt">$</span> npx @tunnelite/cli http://localhost:3000</code>
+                            <button type="button" class="copy-btn" data-copy="npx @tunnelite/cli http://localhost:3000" aria-label="Copy npx command">
+                                <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                <svg class="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                            </button>
+                        </div>
                     </div>
-                    <p class="note">Homebrew for macOS and Linux. <a href="#installation">More installation options</a></p>
                 </div>
 
                 <div class="hero-demo" aria-hidden="true">
@@ -638,8 +248,8 @@
                         <div class="feature-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
                         </div>
-                        <h3>Secure Access</h3>
-                        <p>Provide internet access to services behind firewalls without exposing incoming ports.</p>
+                        <h3>No inbound ports</h3>
+                        <p>The client connects outbound, so a firewalled machine can still receive public traffic.</p>
                     </article>
                 </div>
             </div>
@@ -649,9 +259,32 @@
             <div class="container">
                 <div class="section-head">
                     <h2 id="installation-title">Installation</h2>
-                    <p>Install with Homebrew on macOS and Linux, use the .NET tool, or download a standalone binary.</p>
+                    <p>The install script checks the release checksum and copies <code class="inline">tunnelite</code> onto your PATH. Homebrew, npm, and the .NET tool are the other options.</p>
                 </div>
                 <div class="install-list">
+                    <div class="code-block">
+                        <div class="code-head">
+                            <h3 class="code-label">Install script · macOS &amp; Linux</h3>
+                            <button type="button" class="copy-btn" data-copy="curl -fsSL https://tunnelite.com/install.sh | sh" aria-label="Copy install script">
+                                <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                <svg class="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span class="copy-text">Copy</span>
+                            </button>
+                        </div>
+                        <pre><code><span class="prompt">$</span> curl -fsSL https://tunnelite.com/install.sh | sh
+<span class="prompt">$</span> tunnelite http://localhost:3000</code></pre>
+                    </div>
+                    <div class="code-block">
+                        <div class="code-head">
+                            <h3 class="code-label">npm</h3>
+                            <button type="button" class="copy-btn" data-copy="npx @tunnelite/cli http://localhost:3000" aria-label="Copy npm command">
+                                <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                <svg class="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span class="copy-text">Copy</span>
+                            </button>
+                        </div>
+                        <pre><code><span class="prompt">$</span> npx @tunnelite/cli http://localhost:3000</code></pre>
+                    </div>
                     <div class="code-block">
                         <div class="code-head">
                             <h3 class="code-label">Homebrew · macOS &amp; Linux</h3>
@@ -728,7 +361,53 @@
                         </div>
                         <pre><code><span class="prompt">$</span> tunnelite http://localhost:3000</code></pre>
                     </div>
-                    <p class="note">This command returns a public URL with an auto-generated subdomain.</p>
+                    <p class="note">This command returns a public URL with an auto-generated subdomain and a QR code for your phone.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="webhooks" class="section" aria-labelledby="webhooks-title">
+            <div class="container">
+                <div class="section-head">
+                    <h2 id="webhooks-title">Webhooks</h2>
+                    <p><code class="inline">--name</code> saves a desktop identity on this computer. Every launch reuses the same protected public address.</p>
+                </div>
+                <div class="narrow">
+                    <div class="code-block">
+                        <div class="code-head">
+                            <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                            <button type="button" class="copy-btn" data-copy="tunnelite http://localhost:3000 --name stripe" aria-label="Copy webhook command">
+                                <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                <svg class="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span class="copy-text">Copy</span>
+                            </button>
+                        </div>
+                        <pre><code><span class="prompt">$</span> tunnelite http://localhost:3000 --name stripe</code></pre>
+                    </div>
+                    <p class="note">Press <code class="inline">i</code> for the request inspector on this machine. Replay goes to the local app. The relay does not store bodies, and the address is bound to your local secret so other clients cannot claim it while offline. See <a href="/stripe-webhooks">Stripe</a> and <a href="/github-webhooks">GitHub</a>.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="agents" class="section" aria-labelledby="agents-title">
+            <div class="container">
+                <div class="section-head">
+                    <h2 id="agents-title">Agents on your phone</h2>
+                    <p><code class="inline">tunnelite acp</code> exposes the local coding agents you already run. The phone page can tail a session, steer a turn, queue a follow-up, interrupt, and approve or deny a tool call.</p>
+                </div>
+                <div class="narrow">
+                    <div class="code-block">
+                        <div class="code-head">
+                            <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                            <button type="button" class="copy-btn" data-copy="tunnelite acp" aria-label="Copy agent command">
+                                <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                <svg class="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span class="copy-text">Copy</span>
+                            </button>
+                        </div>
+                        <pre><code><span class="prompt">$</span> tunnelite acp</code></pre>
+                    </div>
+                    <p class="note">For CI, the <a href="https://github.com/cristipufu/tunnelite/blob/master/docs/github-action.md">GitHub Action</a> runs a public tunnel with <code class="inline">--json</code> and <code class="inline">--name</code> and writes the URL to the job output.</p>
                 </div>
             </div>
         </section>
@@ -737,27 +416,23 @@
             <div class="container">
                 <div class="section-head">
                     <h2 id="self-hosting-title">Self-Hosting</h2>
-                    <p>Tunnelite allows you to self-host the server, giving you full control over your tunneling infrastructure. This feature is perfect for organizations that require enhanced security or customization.</p>
+                    <p>One region, tunnels live in memory, and a deploy or crash drops them until the CLI reconnects. Self-hosting still needs wildcard DNS. Release images and a one-pod Helm chart are on the GitHub registry. The compose file starts the relay with Caddy in front.</p>
                 </div>
                 <div class="selfhost-grid">
                     <div class="card">
-                        <p class="card-title">To self-host Tunnelite:</p>
-                        <ol class="steps">
-                            <li>Clone the <a href="https://github.com/cristipufu/tunnelite" target="_blank" rel="noopener noreferrer">repository</a></li>
-                            <li>Configure your app server settings</li>
-                            <li>Deploy the app server on your own infrastructure</li>
-                        </ol>
-                        <p>Once your self-hosted server is set up, you can connect to it using the following command:</p>
+                        <p class="card-title">Compose</p>
+                        <p>Set <code class="inline">TUNNELITE_DOMAIN</code> and a DNS provider token, then start the stack. The full steps are on the <a href="/self-host">self-hosting page</a>. TCP tunnels stay on a server you run.</p>
                         <div class="code-block">
                             <div class="code-head">
                                 <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
-                                <button type="button" class="copy-btn" data-copy="tunnelite http://localhost:3000 --publicUrl yourServerUrl" aria-label="Copy self-hosting command">
+                                <button type="button" class="copy-btn" data-copy="docker compose --env-file deploy/.env -f deploy/docker-compose.yml up --build" aria-label="Copy self-hosting command">
                                     <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                                     <svg class="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
                                     <span class="copy-text">Copy</span>
                                 </button>
                             </div>
-                            <pre><code><span class="prompt">$</span> tunnelite http://localhost:3000 --publicUrl yourServerUrl</code></pre>
+                            <pre><code><span class="prompt">$</span> docker compose --env-file deploy/.env -f deploy/docker-compose.yml up --build
+<span class="prompt">$</span> tunnelite http://localhost:3000 --publicUrl https://tunnel.example.com</code></pre>
                         </div>
                     </div>
                     <aside class="card requirements">
@@ -767,7 +442,7 @@
                             <li>SSL wildcard certificate for your domain</li>
                             <li>Wildcard DNS record pointing to your server's IP address</li>
                         </ul>
-                        <p class="muted">These requirements ensure that Tunnelite can generate secure subdomains for your tunnels and route traffic correctly to your self-hosted server.</p>
+                        <p class="muted">Wildcard DNS sends every tunnel hostname to your server. The certificate covers those names. The relay you run terminates TLS for them.</p>
                     </aside>
                 </div>
             </div>
@@ -801,6 +476,10 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"/><path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06"/><path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"/></svg>
                     Webhook Tester
                 </a>
+                <a href="/phone">Phone</a>
+                <a href="/github-webhooks">GitHub webhooks</a>
+                <a href="/stripe-webhooks">Stripe webhooks</a>
+                <a href="/self-host">Self-host</a>
                 <a href="/llms.txt">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
                     llms.txt
@@ -856,6 +535,48 @@
                     fallbackCopy(text);
                     done();
                 }
+            });
+        })();
+
+        (function () {
+            var pill = document.getElementById('live-pill');
+            var label = document.getElementById('live-count');
+            if (!pill || !label) return;
+            var shown = null;
+
+            function describe(count) {
+                return count.toLocaleString('en-US') + (count === 1 ? ' tunnel live' : ' tunnels live');
+            }
+
+            function show(count) {
+                pill.classList.add('is-live');
+                pill.classList.remove('is-offline');
+                if (count === shown) return;
+                shown = count;
+                label.textContent = describe(count);
+            }
+
+            function offline() {
+                pill.classList.remove('is-live');
+                pill.classList.add('is-offline');
+                if (shown === null) label.textContent = 'Live status unavailable';
+            }
+
+            function poll() {
+                if (document.visibilityState === 'hidden') return;
+                fetch('/health', { cache: 'no-store', headers: { 'Accept': 'application/json' } })
+                    .then(function (response) { if (!response.ok) throw new Error('status'); return response.json(); })
+                    .then(function (body) {
+                        if (!body || typeof body.tunnels !== 'number') throw new Error('body');
+                        show(body.tunnels);
+                    })
+                    .catch(offline);
+            }
+
+            poll();
+            setInterval(poll, 10000);
+            document.addEventListener('visibilitychange', function () {
+                if (document.visibilityState === 'visible') poll();
             });
         })();
     </script>
