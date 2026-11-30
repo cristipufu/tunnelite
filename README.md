@@ -65,23 +65,6 @@ npx @tunnelite/cli http://localhost:3000
 
 ## Installation
 
-### Homebrew
-
-On macOS and Linux, install from [Homebrew Core](https://formulae.brew.sh/formula/tunnelite):
-
-```bash
-brew install tunnelite
-```
-
-Homebrew installs the required .NET dependency automatically. No additional tap is needed.
-
-To update an existing installation:
-
-```bash
-brew update
-brew upgrade tunnelite
-```
-
 ### .NET tool
 
 Requires the .NET 10 SDK. To install Tunnelite as a global tool, use the following command:
