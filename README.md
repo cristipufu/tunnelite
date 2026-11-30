@@ -53,6 +53,10 @@ npx @tunnelite/cli http://localhost:3000
 
 `npm install -g @tunnelite/cli` puts `tunnelite` on `PATH`. The Vite plugin is `@tunnelite/vite-plugin`.
 
+<p align="center">
+  <img src="docs/tunnelite-terminal.gif" width="560" alt="Tunnelite types a command, then shows the live dashboard with the public URL, a phone QR code, and incoming requests">
+</p>
+
 ## Installation
 
 ### Homebrew
@@ -109,8 +113,6 @@ tunnelite http://localhost:3000
 ```
 
 This command returns a public URL with an auto-generated subdomain and automatically shows a QR code in your terminal to open it on your phone.
-
-![The tunnelite CLI connecting a local application to a public URL](https://github.com/cristipufu/tunnelite/blob/master/docs/tunnelite-cli.gif?raw=true)
 
 | Argument / option | Description |
 | --- | --- |
