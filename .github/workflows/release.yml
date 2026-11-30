@@ -287,7 +287,7 @@ jobs:
           publish() {
             local dir="$1"
             local name
-            name="$(node -p "require('${dir}/package.json').name")"
+            name="$(node -p "require('./${dir}/package.json').name")"
             if npm view "${name}@${VERSION}" version >/dev/null 2>&1; then
               echo "${name}@${VERSION} is already on npm, skipping"
               return

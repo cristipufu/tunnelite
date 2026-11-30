@@ -35,27 +35,33 @@
   <sub>HTTP · WebSockets · Server-Sent Events</sub>
 </p>
 
+<p align="center">
+  <img src="docs/tunnelite-terminal.gif" width="560" alt="Tunnelite types a command, then shows the live dashboard with the public URL, a phone QR code, and incoming requests">
+</p>
+
 ---
 
 ## Quick start
 
+**Homebrew**
+
 ```bash
-# macOS / Linux
+brew install tunnelite
+tunnelite http://localhost:3000
+```
+
+**Install script (macOS / Linux)**
+
+```bash
 curl -fsSL https://tunnelite.com/install.sh | sh
 tunnelite http://localhost:3000
 ```
 
-Homebrew (`brew install tunnelite`), npm, and the [.NET tool](#net-tool) are the other install paths. Windows uses the [release zip](#standalone-binaries). The install script checks `SHA256SUMS` and copies `tunnelite` to `~/.local/bin`, or to `/usr/local/bin` when it runs as root.
+**npx**
 
 ```bash
 npx @tunnelite/cli http://localhost:3000
 ```
-
-`npm install -g @tunnelite/cli` puts `tunnelite` on `PATH`. The Vite plugin is `@tunnelite/vite-plugin`.
-
-<p align="center">
-  <img src="docs/tunnelite-terminal.gif" width="560" alt="Tunnelite types a command, then shows the live dashboard with the public URL, a phone QR code, and incoming requests">
-</p>
 
 ## Installation
 
